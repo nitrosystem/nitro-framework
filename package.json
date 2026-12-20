@@ -1,0 +1,54 @@
+{
+  "name": "nitro-framework",
+  "version": "0.1.0",
+  "description": "AngularJS-like, but light and modern: reactive bindings, directives, DI and expressions. ~16 KB gzipped, zero dependencies, no build step needed.",
+  "type": "module",
+  "main": "./src/index.js",
+  "module": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./dist/*": "./dist/*",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "test": "node tests/run-all.mjs",
+    "build": "node scripts/build.mjs",
+    "test:dist": "node scripts/smoke-dist.mjs",
+    "prepublishOnly": "npm test && npm run build && npm run test:dist"
+  },
+  "files": [
+    "src",
+    "dist",
+    "docs",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "jsdom": "^31.0.1"
+  },
+  "keywords": [
+    "nitro",
+    "framework",
+    "nitro framework",
+    "modern framework",
+    "lightweight",
+    "simple",
+    "data-binding",
+    "directives",
+    "reactive",
+    "dependency-injection",
+    "angularjs"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nitrosystem/nitro-framework.git"
+  },
+  "homepage": "https://github.com/nitrosystem/nitro-framework#readme",
+  "bugs": {
+    "url": "https://github.com/nitrosystem/nitro-framework/issues"
+  },
+  "author": "Hossein",
+  "license": "MIT"
+}
