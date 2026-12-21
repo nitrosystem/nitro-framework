@@ -14,7 +14,9 @@ export function BindLink(app, expressionService) {
             // nt-link="item.Url"                         an expression that gives the address
             // nt-link="/page/5"                          a ready-made address
             // nt-link="/page?id={{ row.Id }}"            an address with {{ }} (re-rendered when row.Id changes)
-            const expr = attrs['nt-link']
+            // bindAttributes() has already replaced the {{ }} of this attribute by its first value;
+            // the original text (kept in __b_attr_tpl) is what must be watched.
+            const expr = (element.__b_attr_tpl && element.__b_attr_tpl['nt-link']) || attrs['nt-link']
             const hasTemplate = expr?.indexOf('{{') >= 0
 
             // An address such as "/page/5" is not an expression, but the expression service reads it as a

@@ -305,6 +305,7 @@ export class NitroApp {
             const bound = element.__b_attrs || (element.__b_attrs = {})
             if (bound[name]) continue // already bound (value may legitimately contain "{{")
             bound[name] = true
+            ;(element.__b_attr_tpl || (element.__b_attr_tpl = {}))[name] = template // a directive may need the original text (nt-link)
 
             let prevClasses = null
 

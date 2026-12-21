@@ -203,6 +203,14 @@ function mount(html, scope) {
         a2.getAttribute('href') === '/static/page' && !('static' in scope) && !('page' in scope),
     )
 }
+{
+    const scope = { row: { Id: 9 } }
+    const { host } = mount(`<a nt-link="/orders?id={{ row.Id }}"></a>`, scope)
+    const a = host.querySelector('a')
+    ok('L4 address with {{ }}', a.getAttribute('href') === '/orders?id=9')
+    scope.row.Id = 10
+    ok('L5 address with {{ }} reacts', a.getAttribute('href') === '/orders?id=10')
+}
 
 console.log(`\n${pass} passed, ${fail} failed`)
 process.exit(fail ? 1 : 0)
