@@ -1,0 +1,2436 @@
+# nitro-framework: complete documentation
+
+> Nitro Framework is a small reactive framework for HTML pages: `nt-*` directives, `{{ }}` interpolation, a safe expression language, dependency injection and automatic updates. AngularJS-like in feel, but a different engine: no `$scope`, no digest, no built-in filters. It is the client-side runtime of Business Engine. ES2020, zero dependencies.
+
+Read the AI guide first, then the page of the directive or concept in question. `docs/api.json` is the machine-readable reference (directives, options, services, functions, app methods, and `doesNotExist`). Pages on `main` describe the latest code; for a released version replace `main` with the tag (for example `v0.1.0`).
+
+Every page of `docs/` follows, in the order of llms.txt, each introduced by its path. The machine-readable reference `docs/api.json` is a separate file.
+
+
+<!-- ===== file: docs/ai-guide.md ===== -->
+
+# Guide for AI assistants
+
+Read this page before you answer a question about Nitro Framework. It is written for language models and tools that help people use Business Engine and Nitro Framework.
+
+## What Nitro Framework is
+
+A small client-side framework: you write HTML with `nt-*` attributes and `{{ }}`, hand a plain JavaScript object (the **scope**) to `app.mount(...)`, and the page follows the data. It looks like AngularJS 1.x and **is not AngularJS**. In Business Engine it is the client runtime that runs module pages.
+
+## How to find the truth
+
+1. Read [`llms.txt`](../llms.txt) for the list of pages, or [`llms-full.txt`](../llms-full.txt) for all of them in one file.
+2. Use [`api.json`](api.json) for exact names: the directives, their options, the services, the functions, the `NitroApp` methods and the list `doesNotExist`.
+3. Open the page of a directive before you show its syntax: `docs/directives/<name>.md`.
+4. If the user runs a released version, read the pages under that git tag (see the [index](README.md#versions)).
+5. If something is not in these pages, **say you cannot confirm it** instead of guessing from AngularJS.
+
+## Hard rules
+
+1. Use only the directives in [Directives](directives/README.md). The prefix is `nt-` (never `ng-`, `b-` or `nf-`).
+2. There are **no built-in filters**. `{{ x | uppercase }}`, `| currency`, `| orderBy` do not work. Compute the value in the data, or register a filter (see [Extending](guides/extending.md)). The only built-in expression function is `date(value, format)`.
+3. Expressions are not JavaScript: no method calls (`x.toUpperCase()`), no assignments (`a = 1`), no object/array literals, no template literals. See [Expressions](reference/expressions.md).
+4. `nt-click` and `nt-change` call a **function on the scope**: `nt-click="save()"`. There is no `$event`; the DOM element is passed as the last argument. See [nt-click](directives/nt-click.md).
+5. There is no `$scope`, no digest, no `$apply`. The view updates when you **assign** to a property of the scope object, or call a mutating array method (`push`, `splice`, ...). `items[0] = x` is not detected; use `splice` or `app.notify('items', scope)`. See [Reactivity](concepts/reactivity.md).
+6. `nt-for` is `item in list` (optionally `track by item.Id`); the row index is `index`. No `(key, value) in object`. See [nt-for](directives/nt-for.md).
+7. `nt-class` needs **single-quoted** class names: `nt-class="{'active': isOn}"`.
+8. `nt-html` cleans HTML. `trusted="true"` skips the cleaning and may only be suggested for HTML the application's author wrote. `nt-compile` runs directives inside HTML and is for trusted templates only. See [Security](guides/security.md).
+9. `nt-model` gives **strings** for text and number inputs, a boolean for checkboxes.
+10. `nt-if` and `nt-show` take a condition. There is no `nt-else`; use a second element with the opposite condition.
+11. The core has no Persian/Jalali calendar and no router, HTTP client or form validation.
+
+## Which directive for which need
+
+| The user wants to... | Use |
+| --- | --- |
+| show a value as text | `{{ value }}` or [nt-text](directives/nt-text.md) |
+| show HTML from data | [nt-html](directives/nt-html.md) |
+| repeat an element for a list | [nt-for](directives/nt-for.md) |
+| show/hide without removing | [nt-show](directives/nt-show.md) / [nt-hide](directives/nt-hide.md) |
+| add/remove from the page | [nt-if](directives/nt-if.md) |
+| toggle CSS classes | [nt-class](directives/nt-class.md) |
+| set inline style from data | [nt-style](directives/nt-style.md) |
+| bind an input | [nt-model](directives/nt-model.md) |
+| run code on click / change | [nt-click](directives/nt-click.md) / [nt-change](directives/nt-change.md) |
+| format a date | [nt-date](directives/nt-date.md) or `{{ date(x, 'DD MMM YYYY') }}` |
+| build a link | [nt-link](directives/nt-link.md) or `href="/p/{{ id }}"` |
+| disable / make read-only / limit length | [nt-disabled](directives/nt-disabled.md), [nt-readonly](directives/nt-readonly.md), [nt-maxlength](directives/nt-maxlength.md) |
+| add their own directive, filter or service | [Extending](guides/extending.md) |
+
+## A correct answer looks like this
+
+**Template**
+
+```html
+<input nt-model="query">
+<p nt-show="query">Searching for {{ query }}</p>
+<p nt-if="results.length === 0">No results</p>
+<ul><li nt-for="r in results track by r.id">{{ r.title }}</li></ul>
+```
+
+**Scope**
+
+```js
+{ query: 'abc', results: [] }
+```
+
+**Result**
+
+```html
+<input>
+<p>Searching for abc</p>
+<p>No results</p>
+<ul></ul>
+```
+
+```js
+import { createApp } from 'nitro-framework'
+
+const scope = { query: '', results: [] }
+const app = createApp()
+app.mount('#app', scope)
+
+// later: assign to change the page
+scope.results = [{ id: 1, title: 'First' }]
+```
+
+## When the user brings AngularJS code
+
+Convert it with [Coming from AngularJS](guides/from-angularjs.md), **list what has no equivalent**, and do not output `ng-*`, `$scope`, `$apply`, `$http` or `module.controller` as if they worked.
+
+## When you are not sure
+
+Say what you checked and what you could not confirm, and link the page. A short honest answer is better than a confident wrong one.
+
+
+<!-- ===== file: docs/README.md ===== -->
+
+# Nitro Framework documentation
+
+Nitro Framework is a small reactive framework for HTML pages: directives (`nt-*` attributes), `{{ }}` interpolation, a safe expression language, dependency injection and automatic updates when your data changes. It reads like AngularJS 1.x but it is a different, much smaller engine (about 17 KB gzipped, no dependencies, no build step). It is the client-side runtime of Business Engine.
+
+**Status:** version 0.1.0 (pre-1.0, the API may still change).
+
+## Start here
+
+| If you want to... | Read |
+| --- | --- |
+| Build your first page | [Getting started](getting-started.md) |
+| Look up a directive | [Directives](directives/README.md) |
+| Know what an expression can contain | [Expressions](reference/expressions.md) |
+| Understand updates and what is detected | [Reactivity](concepts/reactivity.md) |
+| Add your own directive, filter or service | [Extending](guides/extending.md) |
+| Convert AngularJS code | [Coming from AngularJS](guides/from-angularjs.md) |
+| Answer users as an AI assistant | [AI guide](ai-guide.md) |
+
+## Concepts
+
+- [Reactivity](concepts/reactivity.md)
+- [Interpolation: `{{ }}`](concepts/interpolation.md)
+- [App, contexts and lifecycle](concepts/app-and-lifecycle.md)
+- [Components](concepts/components.md)
+- [Dependency injection](concepts/dependency-injection.md)
+
+## Reference
+
+- [Directives](directives/README.md) (one page each: [nt-text](directives/nt-text.md), [nt-html](directives/nt-html.md), [nt-compile](directives/nt-compile.md), [nt-date](directives/nt-date.md), [nt-link](directives/nt-link.md), [nt-class](directives/nt-class.md), [nt-style](directives/nt-style.md), [nt-show](directives/nt-show.md), [nt-hide](directives/nt-hide.md), [nt-if](directives/nt-if.md), [nt-for](directives/nt-for.md), [nt-model](directives/nt-model.md), [nt-disabled](directives/nt-disabled.md), [nt-readonly](directives/nt-readonly.md), [nt-maxlength](directives/nt-maxlength.md), [nt-click](directives/nt-click.md), [nt-change](directives/nt-change.md))
+- [Expressions](reference/expressions.md)
+- [NitroApp API](reference/app-api.md)
+- Services: [ExpressionService](services/expression-service.md), [DateService](services/date-service.md), [GlobalService](services/global-service.md), [HtmlSanitizer](services/html-sanitizer-service.md)
+
+## Guides
+
+- [Extending the framework](guides/extending.md)
+- [Security](guides/security.md)
+- [Compatibility](guides/compatibility.md)
+- [Coming from AngularJS](guides/from-angularjs.md)
+- [Build and distribution](guides/distribution.md)
+
+## For tools and AI assistants
+
+| File | Purpose |
+| --- | --- |
+| [`llms.txt`](../llms.txt) | Index of every page with a one-line description and its raw URL. Read this first. |
+| [`llms-full.txt`](../llms-full.txt) | All documentation in one file (generated). |
+| [`api.json`](api.json) | Machine-readable list of directives, options, services, functions, app methods and what does **not** exist. Checked against the code by the tests. |
+| [`ai-guide.md`](ai-guide.md) | Rules for answering users correctly. |
+
+## Versions
+
+Pages in `main` describe the latest code. For a released version read the same path under its git tag, for example `https://github.com/nitrosystem/nitro-framework/blob/v0.1.0/docs/README.md`. Raw files: `https://raw.githubusercontent.com/nitrosystem/nitro-framework/<tag-or-main>/docs/<path>`.
+
+## Quality
+
+Every example in these pages (Template / Scope / Result) is executed by the test suite, `api.json` is compared with the real registrations, and every link is checked. A page that says something the code does not do fails `npm test`.
+
+
+<!-- ===== file: docs/getting-started.md ===== -->
+
+# Getting started
+
+## Install
+
+```bash
+npm install nitro-framework
+```
+
+Or use a file from `dist/` directly (no build step): see [Build and distribution](guides/distribution.md).
+
+## The smallest page
+
+```html
+<div id="app">
+    <input nt-model="name">
+    <p>Hello {{ name }}!</p>
+
+    <ul>
+        <li nt-for="todo in todos track by todo.id" nt-class="{'done': todo.done}">{{ todo.title }}</li>
+    </ul>
+
+    <button nt-click="add('New task')">Add</button>
+</div>
+
+<script type="module">
+    import { createApp } from 'nitro-framework'
+
+    const scope = {
+        name: 'Ana',
+        todos: [
+            { id: 1, title: 'Write docs', done: true },
+            { id: 2, title: 'Ship it', done: false },
+        ],
+        add(title) {
+            this.todos.push({ id: this.todos.length + 1, title, done: false })
+        },
+    }
+
+    const app = createApp()
+    app.mount('#app', scope)
+</script>
+```
+
+What happens:
+
+1. `createApp()` makes an app with the built-in directives and services.
+2. `app.mount('#app', scope)` scans the element once. Directives and `{{ }}` start listening to the properties they use.
+3. Changing the data (`scope.name = 'Bo'`, `scope.todos.push(...)`) updates the page. No other call is needed.
+
+The same page, checked against the real framework:
+
+**Template**
+
+```html
+<input nt-model="name">
+<p>Hello {{ name }}!</p>
+<ul>
+    <li nt-for="todo in todos track by todo.id" nt-class="{'done': todo.done}">{{ todo.title }}</li>
+</ul>
+<button nt-click="add('New task')">Add</button>
+```
+
+**Scope**
+
+```js
+{
+    name: 'Ana',
+    todos: [
+        { id: 1, title: 'Write docs', done: true },
+        { id: 2, title: 'Ship it', done: false },
+    ],
+    add(title) {
+        this.todos.push({ id: this.todos.length + 1, title, done: false })
+    },
+}
+```
+
+**Result**
+
+```html
+<input>
+<p>Hello Ana!</p>
+<ul>
+    <li class="done">Write docs</li>
+    <li>Ship it</li>
+</ul>
+<button>Add</button>
+```
+
+**Change**
+
+```js
+host.querySelector('button').click()
+```
+
+**Result after change**
+
+```html
+<input>
+<p>Hello Ana!</p>
+<ul>
+    <li class="done">Write docs</li>
+    <li>Ship it</li>
+    <li>New task</li>
+</ul>
+<button>Add</button>
+```
+
+## Next
+
+1. [Interpolation](concepts/interpolation.md) and [Expressions](reference/expressions.md): what you can write in `{{ }}`.
+2. [Directives](directives/README.md): the 17 built-in `nt-*` attributes.
+3. [Reactivity](concepts/reactivity.md): what is detected and what is not.
+4. [Extending](guides/extending.md): your own functions, filters, services and directives.
+5. Coming from AngularJS? Read [Coming from AngularJS](guides/from-angularjs.md) first.
+
+
+<!-- ===== file: docs/directives/README.md ===== -->
+
+# Directives
+
+All built-in directives are attributes with the prefix `nt-`. `createApp()` registers all of them. A directive is used as an attribute on any element; extra attributes next to it are its options (`format="..."`, `listen="false"`, `trusted="true"`).
+
+| Directive | Group | Purpose |
+| --- | --- | --- |
+| [nt-text](nt-text.md) | content | Text of an element from an expression. |
+| [nt-html](nt-html.md) | content | HTML from an expression, cleaned by the sanitizer (`trusted="true"` to skip). |
+| [nt-compile](nt-compile.md) | content | Trusted HTML template whose directives are run. |
+| [nt-date](nt-date.md) | content | Formatted date. |
+| [nt-link](nt-link.md) | content | Sets `href`. |
+| [nt-class](nt-class.md) | display | Classes by conditions: `{'active': isOn}`. |
+| [nt-style](nt-style.md) | display | Inline CSS from expressions. |
+| [nt-show](nt-show.md) | display | Show/hide with `display: none`. |
+| [nt-hide](nt-hide.md) | display | Opposite of `nt-show`. |
+| [nt-if](nt-if.md) | structure | Add/remove an element from the DOM (lazy). |
+| [nt-for](nt-for.md) | structure | Repeat an element for a list (`item in items track by item.Id`). |
+| [nt-model](nt-model.md) | form | Two-way binding of a form control. |
+| [nt-disabled](nt-disabled.md) | form | `disabled` from a condition. |
+| [nt-readonly](nt-readonly.md) | form | `readonly` from a condition. |
+| [nt-maxlength](nt-maxlength.md) | form | Character limit from data. |
+| [nt-click](nt-click.md) | events | Call a scope function on click. |
+| [nt-change](nt-change.md) | events | Call a scope function on `change`. |
+
+Two more attributes are handled by the app itself (they are not directives): `nt-once` (evaluate the `{{ }}` of this element once, see [Interpolation](../concepts/interpolation.md)) and `nt-controller` (a boundary that the scan of a parent does not enter, see [Components](../concepts/components.md)).
+
+**Order and priority.** On one element, directives run from the highest priority to the lowest. `nt-for` (100) and `nt-if` (90) are *terminal*: they take over the element and compile it themselves (for every row, or when the condition becomes true). All other directives have priority 0.
+
+**Not in the framework:** `nt-else`, `nt-switch`, `nt-src`, `nt-bind`, `nt-repeat`, `nt-submit`, `nt-keyup`, `nt-focus`, `nt-element` and every `ng-*` directive. Event directives exist only for `click` and `change`. To add more, see [Extending](../guides/extending.md).
+
+
+<!-- ===== file: docs/directives/nt-text.md ===== -->
+
+# nt-text
+
+Sets the text of an element from an expression. The text is inserted as plain text (never as HTML) and is updated when the data changes.
+
+## Syntax
+
+```html
+<p nt-text="user.name"></p>
+<p nt-text="price * qty"></p>
+```
+
+The value is any [expression](../reference/expressions.md). A string is shown as it is; any other value that is not `null`/`undefined` is shown as JSON (`JSON.stringify`).
+
+## Options
+
+| Attribute | Values | Default | Meaning |
+| --- | --- | --- | --- |
+| `listen` | `false` | listening on | `listen="false"`: evaluate once, do not watch the data. |
+| `literal` | `true` | off | When the expression gives `null`/`undefined`, show the expression text itself instead of leaving the element unchanged. |
+
+Without `literal="true"`, an expression that gives `null` or `undefined` leaves the element's current content untouched (it does not clear it).
+
+## Example
+
+**Template**
+
+```html
+<p nt-text="user.name"></p>
+<p nt-text="price * qty"></p>
+```
+
+**Scope**
+
+```js
+{ user: { name: 'Ana' }, price: 4, qty: 3 }
+```
+
+**Result**
+
+```html
+<p>Ana</p><p>12</p>
+```
+
+**Change**
+
+```js
+scope.user.name = 'Bo'
+```
+
+**Result after change**
+
+```html
+<p>Bo</p><p>12</p>
+```
+
+## Rules for AI assistants
+
+- For text inside an element, `{{ user.name }}` does the same job; use `nt-text` when the element must contain only that value.
+- `nt-text` never renders HTML. To render HTML use [nt-html](nt-html.md).
+- Do not use filters (`| uppercase`): the framework has no built-in filters.
+
+## Related
+
+[nt-html](nt-html.md), [Interpolation](../concepts/interpolation.md), [Expressions](../reference/expressions.md)
+
+
+<!-- ===== file: docs/directives/nt-html.md ===== -->
+
+# nt-html
+
+Puts HTML from an expression into an element. The HTML is cleaned by the [HtmlSanitizer service](../services/html-sanitizer-service.md) first, so content that comes from users cannot run scripts.
+
+## Syntax
+
+```html
+<div nt-html="note"></div>
+<div nt-html="note" trusted="true"></div>
+```
+
+## Options
+
+| Attribute | Values | Default | Meaning |
+| --- | --- | --- | --- |
+| `trusted` | `true` | off | Skips the cleaning: the HTML is inserted exactly as it is. Only for content you wrote yourself. |
+| `listen` | `false` | listening on | Evaluate once, do not watch the data. |
+| `literal` | `true` | off | When the expression gives `null`/`undefined`, use the expression text itself as the HTML. |
+
+## Behavior
+
+- A value that is not a string is converted with `JSON.stringify` and shown as text.
+- `trusted` counts only when it is written in the template. `trusted="{{ flag }}"` is ignored (the content stays cleaned), so data can never switch the cleaning off.
+- The inserted HTML is **not compiled**: `nt-*` attributes and `{{ }}` inside it do nothing (the sanitizer removes `nt-*` attributes). To run directives inside the HTML use [nt-compile](nt-compile.md) with a template you trust.
+- If no `htmlSanitizer` service is registered and `trusted="true"` is not set, the directive throws an error instead of rendering unclean HTML. `createApp()` registers the default sanitizer.
+
+## Example
+
+**Template**
+
+```html
+<div nt-html="note"></div>
+```
+
+**Scope**
+
+```js
+{ note: '<b>Hi</b><script>alert(1)</script><img src="x" onerror="alert(1)">' }
+```
+
+**Result**
+
+```html
+<div><b>Hi</b><img src="x"></div>
+```
+
+**Template**
+
+```html
+<div nt-html="note" trusted="true"></div>
+```
+
+**Scope**
+
+```js
+{ note: '<b onclick="go()">Hi</b>' }
+```
+
+**Result**
+
+```html
+<div trusted="true"><b onclick="go()">Hi</b></div>
+```
+
+## Rules for AI assistants
+
+- Use `trusted="true"` only when the HTML is written by the application's author, never for text typed by a user or loaded from a database that users can edit.
+- Do not tell users that `nt-html` runs directives inside the inserted HTML. It does not.
+
+## Related
+
+[HtmlSanitizer service](../services/html-sanitizer-service.md), [Security guide](../guides/security.md), [nt-compile](nt-compile.md)
+
+
+<!-- ===== file: docs/directives/nt-compile.md ===== -->
+
+# nt-compile
+
+Puts an HTML template from an expression into an element and then **runs the directives and `{{ }}` inside it**, using the current scope. Use it for templates that are stored as data (for example a template loaded from a server) and need data binding.
+
+## Syntax
+
+```html
+<div nt-compile="tpl"></div>
+```
+
+## Options
+
+| Attribute | Values | Default | Meaning |
+| --- | --- | --- | --- |
+| `listen` | `false` | listening on | Compile once, do not watch the template expression. |
+
+## Behavior
+
+- Every time the expression changes, the element content is replaced and compiled again. The listeners of the old content are removed first, so nothing piles up.
+- The new content gets its own child scope (`Object.create(scope)`), so it can read everything of the outer scope.
+- A value of `null`/`undefined` gives an empty element.
+
+## Security
+
+**The HTML is not cleaned.** The directives inside it can run code (for example `nt-click`) and the HTML itself is inserted as it is. Use `nt-compile` only with templates written or reviewed by the application's author, never with text that a user can type.
+
+## Example
+
+**Template**
+
+```html
+<div nt-compile="tpl"></div>
+```
+
+**Scope**
+
+```js
+{ tpl: '<span nt-text="user.name"></span>', user: { name: 'Ana' } }
+```
+
+**Result**
+
+```html
+<div><span>Ana</span></div>
+```
+
+## Rules for AI assistants
+
+- Prefer [nt-html](nt-html.md) for content from users. Suggest `nt-compile` only for trusted templates.
+- It was named `nt-element` in early development; `nt-element` does not exist.
+
+## Related
+
+[nt-html](nt-html.md), [Security guide](../guides/security.md)
+
+
+<!-- ===== file: docs/directives/nt-date.md ===== -->
+
+# nt-date
+
+Shows a date in the element, formatted. Works with the [DateService](../services/date-service.md).
+
+## Syntax
+
+```html
+<span nt-date="item.CreatedOn"></span>
+<span nt-date="item.CreatedOn" format="DD MMM YYYY"></span>
+<span nt-date="item.CreatedOn" relative="true"></span>
+```
+
+The expression gives a `Date`, a number of milliseconds, or text such as `2026-12-01`, `2026-12-01 14:30`, an ISO text with `Z`/offset, or an ASP.NET `/Date(...)/` value. Empty or invalid values give an empty text.
+
+## Options
+
+| Attribute | Values | Default | Meaning |
+| --- | --- | --- | --- |
+| `format` | token pattern | `YYYY-MM-DD HH:mm` | Tokens: `YYYY YY MMMM MMM MM M DD D dddd ddd HH H hh h mm m ss s SSS A a`. Text in `[brackets]` is kept as it is. |
+| `relative` | `true` | off | Shows "5 minutes ago" / "in 3 days" (wording comes from the browser's `Intl`). `format` is ignored. |
+| `locale` | `en`, `fa`, ... | calendar default (`en`) | Language of month and day names. |
+| `digits` | `native`, `latn`, `arab`, ... | `native` | Digit system. `latn` gives `1 2 3`. |
+| `calendar` | `gregory` or a registered name | `gregory` | Only the Gregorian calendar is built in. Other calendars are added with `dateService.registerCalendar`. |
+| `listen` | `false` | listening on | Evaluate once, do not watch the data. |
+
+## Example
+
+**Template**
+
+```html
+<span nt-date="d" format="DD MMM YYYY"></span>
+```
+
+**Scope**
+
+```js
+{ d: '2026-12-01' }
+```
+
+**Result** (attributes that are not `nt-*` stay, so `format` is still there)
+
+```html
+<span format="DD MMM YYYY">01 Dec 2026</span>
+```
+
+## Rules for AI assistants
+
+- The same formatting is available inside any expression as `date(value, format, calendar, locale)`: `{{ date(item.CreatedOn, 'DD MMM YYYY') }}`.
+- Do not suggest a `| date` filter: filters are not built in.
+- A Persian (Jalali) calendar is **not** part of the framework; it must be registered by the application.
+
+## Related
+
+[DateService](../services/date-service.md)
+
+
+<!-- ===== file: docs/directives/nt-link.md ===== -->
+
+# nt-link
+
+Sets the `href` of an element.
+
+## Syntax
+
+```html
+<a nt-link="item.Url">Open</a>
+<a nt-link="/orders?id={{ row.Id }}">Order</a>
+<a nt-link="/page/5">Page</a>
+```
+
+Three forms are accepted:
+
+1. An expression that gives a string (`item.Url`, `'/page/' + id`). The `href` follows the data.
+2. A text with `{{ }}` (`/orders?id={{ row.Id }}`). The `href` is rendered again when a used value changes.
+3. A ready-made address (`/page/5`). It is used as it is. (It is not an expression; the expression service would read it as a division.)
+
+## Example
+
+**Template**
+
+```html
+<a nt-link="item.Url">Open</a>
+```
+
+**Scope**
+
+```js
+{ item: { Url: '/docs/1' } }
+```
+
+**Result**
+
+```html
+<a href="/docs/1">Open</a>
+```
+
+**Template**
+
+```html
+<a nt-link="/orders?id={{ row.Id }}">Order</a>
+```
+
+**Scope**
+
+```js
+{ row: { Id: 9 } }
+```
+
+**Result**
+
+```html
+<a href="/orders?id=9">Order</a>
+```
+
+**Change**
+
+```js
+scope.row.Id = 10
+```
+
+**Result after change**
+
+```html
+<a href="/orders?id=10">Order</a>
+```
+
+## Rules for AI assistants
+
+- A plain `href="/orders?id={{ row.Id }}"` also works (attribute interpolation). `nt-link` is only needed for form 1.
+
+## Related
+
+[Interpolation](../concepts/interpolation.md)
+
+
+<!-- ===== file: docs/directives/nt-class.md ===== -->
+
+# nt-class
+
+Adds or removes CSS classes depending on conditions.
+
+## Syntax
+
+```html
+<div nt-class="{'active': isOn, 'text-danger fw-bold': hasError}"></div>
+```
+
+An object-like text. Each item is `'class names': condition`:
+
+- the class names are **in single quotes**; several classes can share one item, separated by spaces;
+- the condition is an [expression](../reference/expressions.md) evaluated as true/false;
+- a condition written as `::condition` is evaluated only the first time (one-time binding).
+
+Classes written in the normal `class` attribute stay; `nt-class` only adds and removes its own.
+
+## Limits
+
+- Only single-quoted class names are read. `{active: isOn}` and `{"active": isOn}` are **not** understood.
+- A condition cannot contain a comma or a `}` character. This means a function call with two or more arguments (`f(a, b)`) cannot be used as a condition; compute it in the data instead.
+- Array and string forms (`nt-class="['a','b']"`) do not exist.
+
+## Example
+
+**Template**
+
+```html
+<div nt-class="{'active': isOn, 'text-danger fw-bold': hasError}"></div>
+```
+
+**Scope**
+
+```js
+{ isOn: true, hasError: false }
+```
+
+**Result**
+
+```html
+<div class="active"></div>
+```
+
+**Change**
+
+```js
+scope.hasError = true
+```
+
+**Result after change**
+
+```html
+<div class="active text-danger fw-bold"></div>
+```
+
+## Rules for AI assistants
+
+- Write class names in single quotes. This is the most common mistake.
+- For a class that is built from data, use attribute interpolation instead: `class="btn {{ kind }}"`.
+
+## Related
+
+[nt-style](nt-style.md), [Interpolation](../concepts/interpolation.md)
+
+
+<!-- ===== file: docs/directives/nt-style.md ===== -->
+
+# nt-style
+
+Sets inline CSS properties from expressions.
+
+## Syntax
+
+```html
+<div nt-style="{'width': w + 'px', opacity: isOn ? 1 : 0.5}"></div>
+```
+
+Each item is `name: expression`.
+
+- `name` is a CSS property in kebab-case (`'background-color'`) or camelCase (`backgroundColor`), quoted or not, or a custom property (`'--gap'`).
+- The value is any expression. `null`, `undefined`, `false` and `''` **remove** that property.
+- Numbers get no automatic unit: write `w + 'px'`.
+- A value written as `::expression` is evaluated only the first time.
+- The outer `{ }` are optional.
+
+## Limits
+
+- Do not combine `nt-style` with `style="{{ ... }}"` on the same element: the interpolation rewrites the whole `style` attribute.
+- An item the directive cannot read is skipped with a console warning.
+
+## Example
+
+**Template**
+
+```html
+<div nt-style="{'width': w + 'px', opacity: isOn ? 1 : 0.5}"></div>
+```
+
+**Scope**
+
+```js
+{ w: 50, isOn: false }
+```
+
+**Result**
+
+```html
+<div style="width: 50px; opacity: 0.5;"></div>
+```
+
+**Change**
+
+```js
+scope.isOn = true
+```
+
+**Result after change**
+
+```html
+<div style="width: 50px; opacity: 1;"></div>
+```
+
+## Rules for AI assistants
+
+- Quote kebab-case names (`'font-size'`); an unquoted `font-size` is also accepted by the reader but quoting is clearer.
+- Do not add units automatically in your answer; show `w + 'px'`.
+
+## Related
+
+[nt-class](nt-class.md), [nt-show](nt-show.md)
+
+
+<!-- ===== file: docs/directives/nt-show.md ===== -->
+
+# nt-show
+
+Shows the element when the condition is true and hides it (`display: none`) when it is false. The element stays in the page.
+
+## Syntax
+
+```html
+<p nt-show="open">Hello</p>
+```
+
+## Behavior
+
+- Sets `style.display` to `''` (shown) or `'none'` (hidden) and writes the result into the attribute `nt-show-val="true|false"`.
+- When an element that was not visible becomes visible, the context broadcasts the event `onElementDisplayChange` with `{ element, value }`. Listen with `app.on('onElementDisplayChange', callback)`.
+- Content inside a hidden element is still compiled and kept up to date. If a block is expensive and often hidden, use [nt-if](nt-if.md), which does not create the content until it is needed.
+
+## Example
+
+**Template**
+
+```html
+<p nt-show="open">Hello</p>
+```
+
+**Scope**
+
+```js
+{ open: false }
+```
+
+**Result**
+
+```html
+<p style="display: none;">Hello</p>
+```
+
+**Change**
+
+```js
+scope.open = true
+```
+
+**Result after change**
+
+```html
+<p style="">Hello</p>
+```
+
+## Related
+
+[nt-hide](nt-hide.md), [nt-if](nt-if.md)
+
+
+<!-- ===== file: docs/directives/nt-hide.md ===== -->
+
+# nt-hide
+
+The opposite of [nt-show](nt-show.md): hides the element (`display: none`) when the condition is true.
+
+## Syntax
+
+```html
+<p nt-hide="loading">Content</p>
+```
+
+## Behavior
+
+- Sets `style.display` to `'none'` (condition true) or `''` and writes `nt-hide-val="true|false"`.
+- When an element that was not visible becomes visible, the context broadcasts `onElementDisplayChange` with `{ element, value }` (same event as `nt-show`).
+
+## Example
+
+**Template**
+
+```html
+<p nt-hide="loading">Content</p>
+```
+
+**Scope**
+
+```js
+{ loading: true }
+```
+
+**Result**
+
+```html
+<p style="display: none;">Content</p>
+```
+
+**Change**
+
+```js
+scope.loading = false
+```
+
+**Result after change**
+
+```html
+<p style="">Content</p>
+```
+
+## Related
+
+[nt-show](nt-show.md), [nt-if](nt-if.md)
+
+
+<!-- ===== file: docs/directives/nt-if.md ===== -->
+
+# nt-if
+
+Keeps the element in the page only while the condition is true. When it is false the element is removed from the DOM (a comment marks its place).
+
+## Syntax
+
+```html
+<p nt-if="user.isAdmin">Admin tools</p>
+<p nt-if="::page.IsParent">Shown once, never re-checked</p>
+```
+
+## Behavior
+
+- **Terminal, priority 90.** Everything else on the same element (other directives, `{{ }}` in attributes) and everything inside it is compiled **lazily**: the first time the condition becomes true, and only once. While the condition is false, nothing inside is bound and no listener exists.
+- After the first compile the content stays reactive; hiding and showing again moves the same element in and out of the DOM.
+- The attribute `nt-if-val="true|false"` shows the last result.
+- `nt-for` has a higher priority (100), so `nt-for` and `nt-if` on the same element work as "for every row, show only if": the condition is evaluated per row.
+- `::condition` evaluates once and does not watch the data.
+
+## Example
+
+**Template**
+
+```html
+<p nt-if="user.isAdmin">Admin tools</p>
+```
+
+**Scope**
+
+```js
+{ user: { isAdmin: false } }
+```
+
+**Result** (a comment marks the place; the element is not in the page)
+
+```html
+<!-- nt-if -->
+```
+
+**Change**
+
+```js
+scope.user.isAdmin = true
+```
+
+**Result after change**
+
+```html
+<p>Admin tools</p>
+```
+
+## Rules for AI assistants
+
+- The condition is an [expression](../reference/expressions.md), not JavaScript: no assignments, no method calls (`list.includes(x)`), no object literals.
+- There is no `nt-else`. Use two elements with opposite conditions.
+
+## Related
+
+[nt-show](nt-show.md), [nt-for](nt-for.md)
+
+
+<!-- ===== file: docs/directives/nt-for.md ===== -->
+
+# nt-for
+
+Repeats the element for every item of a list.
+
+## Syntax
+
+```html
+<li nt-for="item in items">{{ item.name }}</li>
+<li nt-for="item in items track by item.Id">{{ index }}: {{ item.name }}</li>
+<li nt-for="item in ::items">read once</li>
+```
+
+`item in list` (with spaces around `in`) and an optional ` track by expression`.
+
+Inside a row you have:
+
+| Name | Value |
+| --- | --- |
+| the item name you chose (`item`) | the current item |
+| `index` | the zero-based position |
+
+(`$index` works only inside `track by`.)
+
+Every generated row gets the attributes `nt-for-clone="<list name>"` and `nt-for-index="<position>"`. The original element is replaced by a comment.
+
+## Two modes
+
+- **Without `track by`** (classic): every change of the list removes all rows and builds them again.
+- **With `track by`** (keyed): rows are matched by the key. Existing rows are reused and moved, new ones are created, missing ones are removed. A row whose key stays but whose object is replaced (data reloaded from a server) points to the new object. Prefer this mode for long lists or lists with inputs.
+
+`track by index` keeps rows by position.
+
+## Behavior
+
+- **Terminal, priority 100.** Other directives on the same element are applied to each row, not to the list as a whole (so `nt-for` and `nt-if` together mean "per row").
+- The list must be an array or another iterable. `null`/`undefined` gives no rows. An object is **not** iterated (`(key, value) in object` does not exist).
+- A row is a child scope (`Object.create(scope)`): rows can read everything of the outer scope, and the item name never overwrites an outer value.
+- Removed rows release all of their listeners.
+- The list is watched: replacing the array or calling `push`, `pop`, `shift`, `unshift`, `splice`, `sort`, `reverse`, `fill`, `copyWithin` re-renders. Assigning by index (`items[0] = x`) is **not** detected: use `splice`, or call `app.notify('items', scope)` afterwards.
+- `item in ::items` reads the list once and does not watch it.
+
+## Example
+
+**Template**
+
+```html
+<ul><li nt-for="item in items track by item.Id">{{ item.name }}</li></ul>
+```
+
+**Scope**
+
+```js
+{ items: [{ Id: 1, name: 'A' }, { Id: 2, name: 'B' }] }
+```
+
+**Result**
+
+```html
+<ul><li>A</li><li>B</li></ul>
+```
+
+**Change**
+
+```js
+scope.items.push({ Id: 3, name: 'C' })
+```
+
+**Result after change**
+
+```html
+<ul><li>A</li><li>B</li><li>C</li></ul>
+```
+
+**Template**
+
+```html
+<p nt-for="n in numbers">{{ index }}={{ n }}</p>
+```
+
+**Scope**
+
+```js
+{ numbers: [10, 20] }
+```
+
+**Result**
+
+```html
+<p>0=10</p><p>1=20</p>
+```
+
+## Rules for AI assistants
+
+- There is no `ng-repeat` syntax (`(k, v) in obj`, `limitTo`, `orderBy` filters). Sort or filter the array in your code, then assign it.
+- The loop variable is `index`, not `$index` and not `$i`.
+- Put `nt-for` on the element that should repeat, not on its container.
+
+## Related
+
+[nt-if](nt-if.md), [Reactivity](../concepts/reactivity.md)
+
+
+<!-- ===== file: docs/directives/nt-model.md ===== -->
+
+# nt-model
+
+Two-way binding between a form control and a property of the scope.
+
+## Syntax
+
+```html
+<input nt-model="user.name">
+<input type="checkbox" nt-model="user.active">
+<input type="radio" name="size" value="s" nt-model="size">
+<select nt-model="country"><option value="us">US</option><option value="de">DE</option></select>
+<textarea nt-model="note"></textarea>
+```
+
+The expression must be a **writable path** (`user.name`, `rows[0].title`), not a calculation.
+
+## Behavior
+
+| Control | Model value | Written when |
+| --- | --- | --- |
+| text, number, password, `textarea`, other | **string** (`element.value`) | the `input` event |
+| `checkbox` | **boolean** | the `change` event |
+| `radio` | the radio's `value` (string); only the selected radio writes | the `change` event |
+| `select` | string (`element.value`) | the `change` event |
+
+- The control shows the model value when the page is rendered and whenever the model changes.
+- `type="number"` gives a **string** (like any `element.value`); convert it yourself (`Number(scope.qty)`).
+- The value is written only if it really changed, and the model's setter notifies everybody who listens.
+- There are no modifiers (`.number`, `.trim`, debounce) and no `$dirty`/`$valid` form state.
+- If any part of the path is missing (`user` is undefined) the control does not write.
+
+## Example
+
+**Template**
+
+```html
+<input nt-model="user.name"><p>{{ user.name }}</p>
+```
+
+**Scope**
+
+```js
+{ user: { name: 'Ana' } }
+```
+
+**Result**
+
+```html
+<input><p>Ana</p>
+```
+
+**Change**
+
+```js
+const input = host.querySelector('input')
+input.value = 'Bo'
+input.dispatchEvent(new Event('input'))
+```
+
+**Result after change**
+
+```html
+<input><p>Bo</p>
+```
+
+**Template**
+
+```html
+<input type="checkbox" nt-model="done"><p>{{ done }}</p>
+```
+
+**Scope**
+
+```js
+{ done: false }
+```
+
+**Result**
+
+```html
+<input type="checkbox"><p>false</p>
+```
+
+**Change**
+
+```js
+host.querySelector('input').click()
+```
+
+**Result after change**
+
+```html
+<input type="checkbox"><p>true</p>
+```
+
+## Rules for AI assistants
+
+- Initialise the property in the scope object before mounting (`{ user: { name: '' } }`).
+- Do not write `nt-model="a + b"` or `nt-model="fn()"`.
+- Combine with [nt-maxlength](nt-maxlength.md) for length limits; it fires `input` so the model stays in sync.
+
+## Related
+
+[nt-change](nt-change.md), [Reactivity](../concepts/reactivity.md)
+
+
+<!-- ===== file: docs/directives/nt-disabled.md ===== -->
+
+# nt-disabled
+
+Sets the `disabled` property of an element from a condition.
+
+## Syntax
+
+```html
+<button nt-disabled="busy">Save</button>
+```
+
+## Behavior
+
+- The property is set on the **next animation frame** (`requestAnimationFrame`, with a timer fallback), not immediately. In tests wait a moment before checking it.
+- Works on anything that has a `disabled` property (`button`, `input`, `select`, `textarea`, `fieldset`).
+- The condition follows the usual rules: an [expression](../reference/expressions.md) evaluated as true/false.
+
+## Example
+
+**Template**
+
+```html
+<button nt-disabled="busy">Save</button>
+```
+
+**Scope**
+
+```js
+{ busy: true }
+```
+
+**Result**
+
+```html
+<button disabled="">Save</button>
+```
+
+**Change**
+
+```js
+scope.busy = false
+```
+
+**Result after change**
+
+```html
+<button>Save</button>
+```
+
+## Related
+
+[nt-readonly](nt-readonly.md)
+
+
+<!-- ===== file: docs/directives/nt-readonly.md ===== -->
+
+# nt-readonly
+
+Adds the `readonly` attribute to an input from a condition.
+
+## Syntax
+
+```html
+<input nt-model="name" nt-readonly="locked">
+```
+
+## Behavior
+
+- Condition true: `readonly="readonly"` is set. Condition false: the attribute is removed.
+- Unlike [nt-disabled](nt-disabled.md), it is applied immediately (no animation frame).
+
+## Example
+
+**Template**
+
+```html
+<input nt-readonly="locked">
+```
+
+**Scope**
+
+```js
+{ locked: true }
+```
+
+**Result**
+
+```html
+<input readonly="readonly">
+```
+
+**Change**
+
+```js
+scope.locked = false
+```
+
+**Result after change**
+
+```html
+<input>
+```
+
+## Related
+
+[nt-disabled](nt-disabled.md), [nt-model](nt-model.md)
+
+
+<!-- ===== file: docs/directives/nt-maxlength.md ===== -->
+
+# nt-maxlength
+
+Limits the number of characters of a text `input` or `textarea`, with a limit that can come from data.
+
+## Syntax
+
+```html
+<input nt-model="code" nt-maxlength="limit">
+<textarea nt-maxlength="200"></textarea>
+```
+
+The expression gives a number. A value that is not a number or is negative becomes `0`.
+
+## Behavior
+
+- Works only on `input` and `textarea`; on other elements nothing happens.
+- Sets the native `maxlength` attribute (on the next animation frame) and adds protection for typing, pasting and dropping text, cutting the part that does not fit. It also trims a value that is already too long when the limit changes.
+- When it trims, it fires an `input` event so [nt-model](nt-model.md) updates the model.
+- The limit is watched: changing the data changes the limit.
+
+## Example
+
+**Template**
+
+```html
+<input nt-maxlength="limit">
+```
+
+**Scope**
+
+```js
+{ limit: 5 }
+```
+
+**Result**
+
+```html
+<input maxlength="5">
+```
+
+**Change**
+
+```js
+scope.limit = 8
+```
+
+**Result after change**
+
+```html
+<input maxlength="8">
+```
+
+## Related
+
+[nt-model](nt-model.md)
+
+
+<!-- ===== file: docs/directives/nt-click.md ===== -->
+
+# nt-click
+
+Calls a function from the scope when the element is clicked.
+
+## Syntax
+
+```html
+<button nt-click="save()">Save</button>
+<button nt-click="add(2)">+2</button>
+<button nt-click="cart.remove(row.Id, 'now')">Remove</button>
+```
+
+`path(arg1, arg2, ...)`
+
+## Behavior
+
+- The function is looked up on the **scope** by path (`save`, `cart.remove`). It is called with the object that **owns** the property as `this` (`cart` for `cart.remove`; your scope object for `save`). For class instances see [`this` in handlers](../concepts/components.md#this-in-handlers).
+- An argument that is a literal (a quoted string, a number, `true`/`false`/`null`, a simple JSON object) is passed as it is. Anything else (`row.Id`, `a + b`) is evaluated against the scope when the click happens. Arguments are split on top-level commas only, so `'a, b'` is one argument.
+- The DOM element is always passed as the **last** argument.
+- The click **event object is not passed**. `$event` does not exist.
+- If the target is missing or is not a function, nothing happens and no error is thrown.
+- The scope is any object, so handlers live on the data object you mount, or on a controller (see [Components](../concepts/components.md)) that you expose through the scope.
+
+## Example
+
+**Template**
+
+```html
+<button nt-click="add(2)">+2</button><p>{{ total }}</p>
+```
+
+**Scope**
+
+```js
+{ total: 0, add: function (n) { this.total += n } }
+```
+
+**Result**
+
+```html
+<button>+2</button><p>0</p>
+```
+
+**Change**
+
+```js
+host.querySelector('button').click()
+```
+
+**Result after change**
+
+```html
+<button>+2</button><p>2</p>
+```
+
+## Rules for AI assistants
+
+- Write a call with parentheses: `nt-click="save()"`. A bare name (`nt-click="save"`) also resolves the function and calls it, but always show the parentheses.
+- Do not pass `$event` and do not write inline statements (`nt-click="count = count + 1"`): assignments are not expressions. Put the logic in a function.
+- If the handler needs the element, read the last argument.
+
+## Related
+
+[nt-change](nt-change.md), [Expressions](../reference/expressions.md)
+
+
+<!-- ===== file: docs/directives/nt-change.md ===== -->
+
+# nt-change
+
+Calls a function from the scope when the element fires the `change` event (a checkbox or radio is toggled, a select value changes, an input loses focus after an edit).
+
+## Syntax
+
+```html
+<select nt-change="onPick('size')"><option>S</option><option>M</option></select>
+```
+
+Same syntax and rules as [nt-click](nt-click.md): path and arguments, literals passed as they are, other arguments evaluated, the element passed last, no event object, nothing happens if the target is not a function.
+
+## Example
+
+**Template**
+
+```html
+<input type="checkbox" nt-change="mark('saved')"><p>{{ status }}</p>
+```
+
+**Scope**
+
+```js
+{ status: 'idle', mark: function (s) { this.status = s } }
+```
+
+**Result**
+
+```html
+<input type="checkbox"><p>idle</p>
+```
+
+**Change**
+
+```js
+host.querySelector('input').click()
+```
+
+**Result after change**
+
+```html
+<input type="checkbox"><p>saved</p>
+```
+
+## Rules for AI assistants
+
+- For every keystroke use [nt-model](nt-model.md) (it listens to `input`); `nt-change` fires when the edit is committed.
+
+## Related
+
+[nt-click](nt-click.md), [nt-model](nt-model.md)
+
+
+<!-- ===== file: docs/concepts/reactivity.md ===== -->
+
+# Reactivity
+
+Nitro Framework updates the page when your data changes. There is no digest cycle, no `$apply` and no `$watch(..., true)`.
+
+## How it works
+
+1. You hand a plain JavaScript object (the **scope**) to `app.mount(element, scope)`.
+2. Directives and `{{ }}` listen to the **paths** they use (`user.name`, `rows[0].title`, `price`).
+3. A property becomes reactive **only when somebody listens to it**. The framework replaces it with a getter/setter pair on the same object. Your object stays a normal object (no proxies, no wrapper).
+4. Assigning a different value to a watched property (`scope.user.name = 'Bo'`) re-runs the listeners of that path. Assigning the same value does nothing.
+5. When the watched value is an array, its mutating methods are patched **on that array instance only**: `push`, `pop`, `shift`, `unshift`, `splice`, `sort`, `reverse`, `fill`, `copyWithin` notify listeners.
+
+## What is detected
+
+| You do | Detected? |
+| --- | --- |
+| `scope.count = 5` | yes |
+| `scope.user.name = 'Bo'` | yes |
+| `scope.user = { name: 'Bo' }` (replace an object) | yes, listeners of `user.name` re-bind to the new object |
+| a property that does not exist yet (`scope.a = 1` when `{{ a }}` is on the page) | yes |
+| `scope.items.push(x)` / `splice` / `sort` ... | yes |
+| `scope.items = newArray` | yes |
+| `scope.items[0] = x` (assign by index) | **no**. Use `splice(0, 1, x)`, or call `app.notify('items', scope)` after the change. |
+| `delete scope.a`, `scope.items.length = 0` | **no**. Assign a new value instead. |
+| a frozen object, or a property that already has its own getter/setter | **no** (it is rendered, but cannot be observed). |
+
+## Watching yourself
+
+```js
+const stop = app.watch('user.name', scope, (newValue, oldValue) => {
+    console.log(oldValue, '->', newValue)
+})
+// later
+stop()
+```
+
+`app.watch(path, scope, callback)` takes a **path**, not an expression. To react to a change inside an object, watch the path of that property (`order.total`), or replace the object. It returns a function that removes the watch.
+
+After changing an object in place in a way the framework cannot see, tell it: `app.notify('path', scope)`.
+
+## Writing values
+
+`app.updateModel('user.name', 'Bo', scope)` writes a value by path (the setter notifies the listeners). `nt-model` uses the same mechanism.
+
+## Cost
+
+Every active listener is a "watch". `context.getWatchCount()` returns how many are alive in a mounted context and the contexts created from it. Use it to see what a page costs. Content inside `nt-if` creates no watch until the condition is first true; rows removed by `nt-for` release their watches; `::expression` and `nt-once` create none.
+
+## Rules for AI assistants
+
+- Never say that Nitro Framework runs a digest cycle or that `$scope.$apply()` is needed.
+- The way to update the view is to assign to the scope's properties (or call `notify`).
+- Do not suggest `Object.observe`, `Proxy` or `ref()`/`reactive()`: they are not used here.
+
+## Related
+
+[Interpolation](interpolation.md), [App and lifecycle](app-and-lifecycle.md), [nt-for](../directives/nt-for.md)
+
+
+<!-- ===== file: docs/concepts/interpolation.md ===== -->
+
+# Interpolation: `{{ }}`
+
+`{{ expression }}` inserts the value of an [expression](../reference/expressions.md) into text and into attribute values.
+
+```html
+<p class="btn {{ kind }}">Hello {{ user.name }}</p>
+<a href="/orders?id={{ row.Id }}">Order</a>
+```
+
+**Template**
+
+```html
+<p class="btn {{ kind }}">Hi {{ user.name }}</p>
+```
+
+**Scope**
+
+```js
+{ kind: 'primary', user: { name: 'Ana' } }
+```
+
+**Result**
+
+```html
+<p class="btn primary">Hi Ana</p>
+```
+
+**Change**
+
+```js
+scope.user.name = 'Bo'
+scope.kind = 'danger'
+```
+
+**Result after change**
+
+```html
+<p class="btn danger">Hi Bo</p>
+```
+
+## Rules
+
+- Works in **text nodes** and in **attribute values** of every element. The text is rendered again when any path used inside it changes.
+- A missing value (`null`, `undefined`) gives an empty string. An object is converted with the normal JavaScript string conversion (`[object Object]`): show a field of it, or use [nt-text](../directives/nt-text.md) which shows JSON.
+- The expression cannot contain the character `}` (the reader stops at the first one). Object literals do not exist in expressions anyway.
+- An error inside one `{{ }}` is logged and gives an empty string; it never breaks the page.
+- On the `class` attribute, only the classes that come from the interpolation change; classes added by `nt-class` are kept. On `style`, the display value managed by `nt-show`/`nt-hide` is kept.
+- The attributes that are directives (`nt-link`, `nt-class`, ...) are not re-rendered by interpolation: the directive reads its own value.
+
+## One-time values
+
+| Syntax | Meaning |
+| --- | --- |
+| `{{ ::expression }}` | Evaluated, but its paths are not listened to. |
+| `nt-once` on an element | Every `{{ }}` of that element (text and attributes) is evaluated once and never watched. |
+
+A `::` inside a text that also has other `{{ }}` is re-evaluated whenever the other ones re-render the same text node, because the whole text is rendered again. Put one-time values in their own element.
+
+## Functions
+
+`app.interpolate(template, scope)` returns the final text of a template with `{{ }}`: `app.interpolate('/p?id={{ row.Id }}', scope)` gives `/p?id=9`. `app.watchTemplate(template, scope, render)` calls `render` whenever a path used in the template changes.
+
+## Rules for AI assistants
+
+- There are no filters in the box. `{{ name | uppercase }}` logs a warning and shows the value unchanged. Register a filter first (see [Extending](../guides/extending.md)) or compute the value in the data.
+- Do not write JavaScript inside `{{ }}`: no method calls (`name.toUpperCase()`), no template literals, no arrow functions.
+
+## Related
+
+[Expressions](../reference/expressions.md), [Reactivity](reactivity.md)
+
+
+<!-- ===== file: docs/concepts/app-and-lifecycle.md ===== -->
+
+# App, contexts and lifecycle
+
+## The app
+
+`createApp()` returns a `NitroApp` that already has the built-in directives and services registered. `NitroApp` alone is empty (it needs an `expressionService`); `createApp()` is what you normally use.
+
+```js
+import { createApp } from 'nitro-framework'
+
+const app = createApp()
+const view = app.mount('#app', { user: { name: 'Ana' } })
+```
+
+`mount(target, scope, options)`:
+
+- `target`: a CSS selector or an element (throws if it is not found);
+- `scope`: the data object (any object);
+- `options.controller`: an object handed to the directives as the "controller";
+- `options.context`: a context created earlier with `createIsolatedContext()`.
+
+It scans the element and its children, compiles directives, binds `{{ }}`, and returns a **context**.
+
+## Contexts
+
+A context is the part of the app that belongs to **one mounted element**:
+
+- it **shares** the registered services, directives and controllers with the app that created it;
+- it **owns** its listeners (watches), its event listeners (`on`/`broadcast`) and its child contexts.
+
+`app.mount(...)` creates one context per call, so two mounts on the same app do not interfere. `app.createIsolatedContext()` creates one without mounting anything.
+
+## Destroying
+
+```js
+view.destroy()
+```
+
+`destroy()` removes every listener made through that context and destroys the contexts created from it first (components included), then runs the controller's `$onDestroy`. It is safe to call more than once. Call it when the mounted element is removed from the page. Elements removed by `nt-for` and `nt-if` release their own listeners automatically.
+
+## Events between parts of a context
+
+```js
+const off = view.on('saved', (id) => console.log('saved', id))
+view.broadcast('saved', 7)
+off() // or view.clearListeners('saved')
+```
+
+Listeners are per context. A listener that throws is logged and the others still run. `nt-show` and `nt-hide` broadcast `onElementDisplayChange` (`{ element, value }`) when an element becomes visible.
+
+## Scanning rules
+
+- Attributes are read in lower case (`nt-model`, not `nt-Model`).
+- Option attributes may be written with a `data-` prefix (`data-format="..."` is read as `format`). A directive itself is matched by its exact name.
+- An element with the attribute `nt-controller` that is **not** the mount root is skipped by the parent's scan. Its owner (a component) is responsible for it.
+- Children of a **terminal** directive (`nt-for`, `nt-if`) are compiled by that directive, not by the scan.
+
+## Related
+
+[Components](components.md), [Dependency injection](dependency-injection.md), [Reactivity](reactivity.md)
+
+
+<!-- ===== file: docs/concepts/components.md ===== -->
+
+# Components
+
+A component is a **controller class with its own context**: one instance per element, destroyed together with its parent. There is no template language for components; the host code decides what to do with the element.
+
+## Register and create
+
+```js
+app.controller('Grid', GridController) // register a class by name (optional)
+app.hasController('Grid')              // true
+app.create('Grid', { element })        // build an instance with dependencies injected, no new context
+```
+
+`create(def, locals)` builds a controller (a registered name or a class). Each constructor parameter is injected by **name**: `app` is the app/context it is called on; a name found in `locals` comes from `locals`; any other name is a service (`expressionService`, `dateService`, ...).
+
+## spawn: a controller in its own context
+
+```js
+class ChartController {
+    constructor(app, expressionService) {
+        this.app = app // the context created for this instance
+    }
+    $onInit() {
+        this.title = 'Sales: ' + this.label // `label` is already set here
+    }
+    $onDestroy() {
+        // release things that are not Nitro listeners (timers, third-party widgets)
+    }
+}
+
+const view = app.spawn({ controller: ChartController, bindings: ['label'] }, { label: 'Q4' })
+
+view.controller.label // 'Q4'
+view.destroy()        // runs $onDestroy, removes every watch the component made
+```
+
+Rules:
+
+- `def` is a class, or `{ controller, bindings }`.
+- Every name in `bindings` is copied from `locals` onto the controller **before `$onInit`** (not inside the constructor). A name missing from `locals` throws: `spawn(): binding "x" was not provided.`
+- `bindings` is an **array of names**, not the AngularJS `'<'`/`'@'` map: a binding is a one-time copy, not a live link. To keep two sides in sync, share an object or use `watch`.
+- The hooks `$onInit()` and `$onDestroy()` are optional. They may be `async`; a rejected promise is logged.
+- If the constructor or a binding fails, the context is destroyed and the error is rethrown; the controller never existed, so it gets no `$onDestroy`. If `$onInit` throws, the context is destroyed (`$onDestroy` runs) and the error is rethrown.
+- The returned context is `view`: `view.controller` is the instance, `view.destroy()` releases everything. Destroying the parent context destroys it too.
+- Inside the controller, `this.app` (injected as `app`) is the component's own context: `this.app.watch(...)` listeners die with the component.
+
+## Using a component with the DOM
+
+A component can mount directives on its own element and use itself as the scope:
+
+```js
+class CounterController {
+    constructor(element) {
+        this.element = element
+        this.n = 0
+        this.inc = this.inc.bind(this) // see "this in handlers" below
+    }
+    inc() {
+        this.n++
+    }
+}
+
+const view = app.spawn(CounterController, { element })
+view.mount(element, view.controller) // <button nt-click="inc()">+</button> <b>{{ n }}</b>
+```
+
+### `this` in handlers
+
+`nt-click`/`nt-change` call `path(args)` with `this` set to the **object that owns the property**. For a plain object this is the object itself. For an instance of a class, a method that lives on the class prototype is owned by the *prototype*, so `this` would be the prototype, not your instance. Make the method an own property of the instance (as `this.inc = this.inc.bind(this)` above, or an arrow function assigned in the constructor) and `this` is correct.
+
+## Rules for AI assistants
+
+- Do not describe `.component()`, `templateUrl`, `$ctrl`, `require` or `transclude`: they do not exist.
+- Controllers are plain classes. Handlers used by `nt-click` must be reachable from the **scope**, so the usual pattern is to mount with the controller as the scope, with its handlers bound as own properties.
+
+## Related
+
+[App and lifecycle](app-and-lifecycle.md), [Dependency injection](dependency-injection.md)
+
+
+<!-- ===== file: docs/concepts/dependency-injection.md ===== -->
+
+# Dependency injection
+
+Services, directives and controllers receive what they need **by parameter name**.
+
+```js
+class OrderService {
+    constructor(expressionService, dateService) { /* ... */ }
+}
+app.service('orderService', OrderService)
+```
+
+## Rules
+
+- `app.service(name, Class)` builds the instance **immediately** and stores it under `name`. The services it needs must be registered before it (`createApp()` registers `globalService`, `expressionService`, `dateService`, `htmlSanitizer` in a working order).
+- A directive is a function that receives its dependencies and returns the directive object. It is called once for every element that uses it.
+- The special name `app` is the app (or the context) that is doing the injecting.
+- Parameter names are read from the function's source and cached. A parameter with a default value (`options = {}`) is read as a name too (and finds no service, so the default applies); give the function an explicit `$inject` when you want to be exact.
+
+## `$inject` and minifiers
+
+A minifier that renames identifiers breaks name-based injection. Declare the names explicitly and the parameter names no longer matter:
+
+```js
+OrderService.$inject = ['expressionService', 'dateService']
+function BindFoo(app, expressionService) { /* ... */ }
+BindFoo.$inject = ['app', 'expressionService']
+```
+
+Every built-in directive and service declares `$inject`, and the distributed bundles keep identifiers unminified for the same reason. **Your own** classes need `$inject` if your build renames identifiers. Write it **after** the class (`X.$inject = [...]`), not as a `static` field: the source is kept at ES2020.
+
+## Locals
+
+`app.create(Class, locals)` and `app.spawn(def, locals)` inject a name from `locals` before looking at services:
+
+```js
+app.create(GridController, { element, field }) // constructor(element, field, expressionService)
+```
+
+## Related
+
+[Extending](../guides/extending.md), [Components](components.md)
+
+
+<!-- ===== file: docs/reference/expressions.md ===== -->
+
+# Expressions
+
+An **expression** is the small language used inside `{{ }}`, `nt-if`, `nt-show`, `nt-text`, `nt-for` (the list), `nt-click` arguments and every other place that takes a value. It is **not JavaScript**: it is a safe subset that is parsed and evaluated by the `ExpressionService`. Nothing is passed to `eval` or `new Function`.
+
+## What you can write
+
+| Kind | Syntax | Example |
+| --- | --- | --- |
+| Number | `12`, `3.5`, `1e-3` | `price * 2` |
+| String | `'text'` or `"text"` (escapes `\'` `\"` `` \` `` `\\` `\n` `\t` `\r`) | `'Hello ' + name` |
+| Constants | `true` `false` `null` `undefined` `NaN` | `x == null` |
+| Property path | `a.b.c`, `a?.b`, `rows[0].name`, `row['key']`, `row[col.Name]` | `user.address.city` |
+| Unary | `!x` `-x` `+x` | `!isEmpty` |
+| Arithmetic | `*` `/` `%` `+` `-` (`+` also joins strings) | `qty * price + tax` |
+| Comparison | `<` `>` `<=` `>=` `==` `!=` `===` `!==` | `age >= 18` |
+| Logic | `&&` `\|\|` (the old words `and` / `or` also work) | `a && !b` |
+| Nullish | `??` (right side only for `null`/`undefined`) | `nick ?? 'Guest'` |
+| Conditional | `cond ? a : b`, nested allowed | `n > 0 ? 'yes' : 'no'` |
+| Grouping | `( ... )` | `(a + b) * c` |
+| Function call | `name(arg1, arg2)` to a **registered function** | `date(item.On, 'DD MMM')` |
+| Filter | `value \| filter:arg:arg` to a **registered filter** | `name \| upper` |
+| One-time | `::expression` | `nt-if="::page.IsParent"` |
+
+Precedence, from the weakest to the strongest: conditional, `??`, `||`, `&&`, equality, comparison, `+ -`, `* / %`, unary, grouping. This is the order of JavaScript (except that `??` and `||` can be mixed without parentheses).
+
+**Template**
+
+```html
+<p>{{ nick ?? 'Guest' }} / {{ items.length > 0 ? 'has items' : 'empty' }} / {{ (a + b) * 2 }}</p>
+```
+
+**Scope**
+
+```js
+{ nick: null, items: [1, 2], a: 1, b: 2 }
+```
+
+**Result**
+
+```html
+<p>Guest / has items / 6</p>
+```
+
+## Reading data
+
+- A missing value never throws: `user.address.city` gives `undefined` when `user` or `address` is missing.
+- Paths read through `.length` of arrays and strings (`items.length`).
+- The keys `__proto__`, `constructor` and `prototype` always give `undefined`.
+- An expression that fails to evaluate logs **one** warning and gives `undefined` (a condition gives `false`).
+
+## What does NOT exist
+
+These are common in JavaScript or AngularJS, and **are not supported**. They evaluate to `undefined` (or nonsense), they do not throw:
+
+- Method calls: `name.toUpperCase()`, `items.filter(...)`, `list.includes(x)`, `obj.fn()`. Only a registered function with a plain name can be called: `fn(x)`.
+- Object and array literals: `{ a: 1 }`, `[1, 2]` (inside `nt-class` and `nt-style` the surrounding braces are part of that directive's own syntax, not an expression).
+- Assignments and increments: `a = 5`, `a++`, `a += 1`. To change data, call a function (`nt-click="save()"`).
+- Template literals (`` `x${y}` ``), arrow functions, `new`, `typeof`, `in`, `instanceof`, the comma operator, `**`, bit operators.
+- Filters in the box: there are none. See [Extending](../guides/extending.md).
+
+## Registered functions and filters
+
+`createApp()` ships **one** function, `date(value, format, calendar, locale)` (see [DateService](../services/date-service.md)), and **no filters**. Register your own:
+
+```js
+app.function('double', (n) => n * 2)          // {{ double(qty) }}
+app.filter('upper', (value, args) => String(value).toUpperCase() + (args[0] ?? '')) // {{ name | upper:'!' }}
+```
+
+- A function receives the evaluated arguments. An unregistered function logs a warning once and gives `false`.
+- A filter receives `(value, args)`; `args` is the array of its arguments. Filter arguments can only be numbers, `true`/`false` and quoted strings (`price | money:2:'USD'`). A name that is not registered logs a warning once and the value passes through unchanged.
+- Filters apply after the whole expression is evaluated, left to right: `a | f | g` is `g(f(a))`.
+
+## The one-time prefix `::`
+
+`::expr` is evaluated like `expr`, but nothing listens to it afterwards. It is for values that never change after the first render. See [Interpolation](../concepts/interpolation.md).
+
+## Gotchas
+
+- An address such as `/page/5` is read as a **division** if it is used where an expression is expected. [nt-link](../directives/nt-link.md) handles this for you.
+- `{{ }}` cannot contain `}`.
+- `nt-click` arguments are split on top-level commas and literals are read as they are; see [nt-click](../directives/nt-click.md).
+
+## Related
+
+[ExpressionService](../services/expression-service.md), [Interpolation](../concepts/interpolation.md)
+
+
+<!-- ===== file: docs/reference/app-api.md ===== -->
+
+# NitroApp API
+
+`createApp()` returns a `NitroApp`. A **context** (returned by `mount`, `spawn` and `createIsolatedContext`) has the same methods; methods that touch listeners act on that context only.
+
+## Registering parts
+
+| Method | Purpose |
+| --- | --- |
+| `service(name, Class)` | Builds `new Class(...deps)` now and stores it as `name`. Returns the app. |
+| `directive(name, factory)` | Registers a directive factory under the attribute name (`'nt-foo'`). Returns the app. |
+| `filter(name, fn)` | Registers a filter `fn(value, args[])` on the `expressionService`. Returns the app. |
+| `function(name, fn)` | Registers a function callable inside expressions. Must be a function, otherwise `TypeError`. Returns the app. |
+| `controller(name, Class)` | Registers a controller class by name. Returns the app. |
+| `use(plugin, options)` | `plugin` is a function `(app, options)` or an object with `install(app, options)`. Returns the app. |
+| `hasController(name)` | `true` when a controller is registered under that name. |
+
+## Mounting and lifecycle
+
+| Method | Purpose |
+| --- | --- |
+| `mount(target, scope, options?)` | Scans an element (selector or node), returns the context. |
+| `createIsolatedContext()` | A new context linked to this one (shares services, owns listeners). |
+| `create(def, locals?)` | Builds a controller (registered name or class) with dependencies injected. |
+| `spawn(def, locals?)` | Builds a controller in its own context (`{ controller, bindings }` or a class). Returns the context. |
+| `destroy()` | Removes every listener of this context and of its children, runs `$onDestroy`. Safe to call twice. |
+| `detectElements(element, scope, controller, isRoot, skipSelfDirection)` | The scan used by `mount`. Directive authors call it for the children they create. |
+
+## Reactivity
+
+| Method | Purpose |
+| --- | --- |
+| `watch(path, scope, callback)` | `callback(newValue, oldValue)` when the value at the path changes. Returns a function that stops the watch. |
+| `notify(path, scope)` | Tells the listeners that `path` changed (after an in-place change the framework cannot see). |
+| `notifyResolved(parent, key, force?)` | Low-level: notify the listeners of `parent[key]`. |
+| `updateModel(path, value, scope)` | Writes a value by path; listeners are notified by the setter. |
+| `resolvePropReference(path, scope)` | `{ parent, key }` of a path (`{ parent: undefined }` when it cannot be resolved). |
+| `createScopeLife(scope)` | Returns a function that removes everything subscribed with `scope` (or a child scope). |
+| `getWatchCount()` | Number of live watches in this context and its child contexts. |
+
+## Interpolation and attributes
+
+| Method | Purpose |
+| --- | --- |
+| `interpolate(template, scope)` | Final text of a template with `{{ }}`. |
+| `watchTemplate(template, scope, render)` | Calls `render` when any path used in the template changes. |
+| `bindAttributes(element, scope)` | Binds the `{{ }}` of the attributes of an element. |
+
+## Events
+
+| Method | Purpose |
+| --- | --- |
+| `on(name, callback)` | Subscribes; returns a function that unsubscribes. |
+| `broadcast(name, ...args)` | Calls the listeners of this context. A throwing listener is logged. |
+| `clearListeners(name?)` | Removes the listeners of one event, or all of them. |
+
+## Reaching a registered service
+
+There is no public getter. Inside a service, directive or controller, ask for it by name (dependency injection). From outside, the registry is `app._services.<name>`, for example `app._services.dateService`.
+
+## `mount` options
+
+```js
+app.mount('#app', scope, { controller, context })
+```
+
+`controller` is handed to the directives; `context` is a context created earlier with `createIsolatedContext()`.
+
+## Package exports
+
+```js
+import { NitroApp, createApp, ExpressionService, GlobalService, DateService, HtmlSanitizer } from 'nitro-framework'
+```
+
+Browser bundles: `dist/nitro-framework.esm.js` (readable), `dist/nitro-framework.esm.min.js` (ES module), `dist/nitro-framework.iife.min.js` (classic script, global `NitroFramework`). See [Build and distribution](../guides/distribution.md).
+
+## Related
+
+[App and lifecycle](../concepts/app-and-lifecycle.md), [Reactivity](../concepts/reactivity.md)
+
+
+<!-- ===== file: docs/services/expression-service.md ===== -->
+
+# ExpressionService
+
+Parses and evaluates [expressions](../reference/expressions.md). Registered as `expressionService`. Directives use it for every value; you use it to evaluate an expression text against your own data.
+
+## Methods
+
+| Method | Returns |
+| --- | --- |
+| `evaluateExpression(expr, data)` | The value of the expression (filters applied). A non-string `expr` is returned as it is; an empty text gives `undefined`. |
+| `evaluateCondition(expr, data)` | `true`/`false`. An empty or missing `expr` gives `false`; an error gives `false`. |
+| `extractPropertyPaths(expr)` | The property paths the expression reads (`'a + b.c'` gives `['a', 'b.c']`), without function names, filter names, constants or string contents. Used to decide what to listen to. A one-time `::expr` gives `[]`. |
+| `isOneTime(expr)` | `true` when the text starts with `::`. |
+
+```js
+const es = app._services.expressionService
+es.evaluateExpression("qty * price", { qty: 2, price: 5 }) // 10
+es.evaluateCondition('age >= 18 && !banned', { age: 20 })    // true
+es.extractPropertyPaths('user.name + suffix')                // ['user.name', 'suffix']
+```
+
+## Registries
+
+```js
+es.functions.double = (n) => n * 2 // same as app.function('double', ...)
+es.filters.upper = (value, args) => String(value).toUpperCase() // same as app.filter('upper', ...)
+```
+
+Only functions and filters that you register are callable. Names such as `constructor` or `toString` are never callable. `createApp()` registers one function, `date` (by the DateService), and no filters.
+
+## Behavior
+
+- The parsed form of each expression is cached (500 expressions by default), so repeated evaluation is cheap.
+- An error while evaluating logs one warning per distinct message and returns `undefined` (`false` for conditions).
+- Options of the class (`new ExpressionService(options)`): `allowLegacyKeywords` (default `true`: `and`/`or` work as `&&`/`||`), `throwOnError` (default `false`: rethrow instead of logging), `cacheSize` (default `500`, `0` disables the cache).
+
+## Related
+
+[Expressions](../reference/expressions.md), [Extending](../guides/extending.md)
+
+
+<!-- ===== file: docs/services/date-service.md ===== -->
+
+# DateService
+
+Parsing and formatting of dates, with no external library. Registered as `dateService`. It also registers the expression function `date(value, format, calendar, locale)`.
+
+## Methods
+
+| Method | Purpose |
+| --- | --- |
+| `parse(value, calendarName?)` | Returns a `Date`, or `null` for an empty or invalid value. |
+| `format(value, format?, options?)` | Formats a date. Invalid or empty gives `''`. |
+| `relative(value, options?)` | "5 minutes ago" / "in 3 days" (wording from `Intl.RelativeTimeFormat`). |
+| `registerCalendar(name, calendar)` | Adds a calendar. Throws `TypeError` unless `calendar` has `fromDate()` and `monthName()`. Returns the service. |
+| `hasCalendar(name)` / `getCalendar(name)` | Look up a registered calendar (`getCalendar` throws for an unknown name; the default is `gregory`). |
+
+`options` is `{ calendar, locale, digits }`:
+
+- `calendar`: `'gregory'` (default, built in) or a registered name;
+- `locale`: the language for month and day names (default from the calendar, `'en'` for Gregorian);
+- `digits`: `'native'` (the locale's own digits, default), `'latn'` (`1 2 3`), or any `Intl` numbering system name (`'arab'`, `'deva'`, ...).
+
+## Accepted input
+
+A `Date`; a number (milliseconds); `2026-12-01`; `2026-12-01 14:30[:ss[.fff]]`; ISO text with `Z` or an offset; the ASP.NET form `/Date(1764547200000)/`; anything else the browser's `Date` can read. Text without a time zone is **local time**. With a calendar name, text such as `1405/09/10` is read in that calendar (when the calendar has `toDate`).
+
+## Format tokens
+
+`YYYY YY` year, `MMMM MMM MM M` month, `DD D` day, `dddd ddd` weekday name, `HH H` hour 24, `hh h` hour 12, `mm m` minute, `ss s` second, `SSS` milliseconds, `A a` AM/PM. Text in `[brackets]` is kept: `DD [of] MMMM`. The default format is `YYYY-MM-DD HH:mm`.
+
+```js
+const ds = app._services.dateService
+ds.format('2026-12-01', 'DD MMM YYYY')                    // '01 Dec 2026'
+ds.format('2026-12-01 14:30', 'HH:mm', { digits: 'latn' }) // '14:30'
+```
+
+## Other calendars
+
+Only the Gregorian calendar is built in. A calendar is an object you register:
+
+```js
+dateService.registerCalendar('myCalendar', {
+    fromDate: (date) => ({ year, month, day }), // month is 1-based
+    toDate: (year, month, day) => new Date(/* ... */), // optional, needed to parse input in this calendar
+    monthName: (month, locale, style) => '...', // style: 'long' | 'short'
+    defaults: { locale: 'xx', format: 'YYYY/MM/DD' }, // optional
+})
+```
+
+A Persian (Jalali) calendar is **not** part of the framework.
+
+## Related
+
+[nt-date](../directives/nt-date.md), [Expressions](../reference/expressions.md)
+
+
+<!-- ===== file: docs/services/global-service.md ===== -->
+
+# GlobalService
+
+Small framework-independent helpers. Registered as `globalService`. Directives use some of them; they are available to your code too.
+
+| Method | Purpose |
+| --- | --- |
+| `getParameterByName(name, url?)` | Value of a URL parameter, in three steps: (1) the query string of the **current page**; (2) `?name=` / `&name=` in `url` (default: the current URL), matched case-insensitively; (3) the friendly form `/name/value/` in the **current page's** path (the value is lower-cased). `url` is used only by step 2. Returns `null` when nothing is found. |
+| `parseJson(text)` | `JSON.parse` that returns `undefined` instead of throwing. |
+| `parseJsonItems(items)` | Goes through objects and arrays and turns strings that contain JSON into values. **Modifies objects in place.** |
+| `parseInlineOptions(text)` | Reads an AngularJS-style options text: `"{a:1, b:'x, y', c:{d:true}}"` gives an object. |
+| `clone(obj)` | Deep clone (`structuredClone`, or JSON when it is not available). |
+| `formatFileSize(bytes, decimals = 2)` | `1536` gives `'1.5 KB'`. `0` or empty gives `'0 B'`. |
+| `getFileNameFromUrl(path, { withExtension })` | File name of a path or URL, query and hash removed, URL-decoded. |
+| `getFileExtension(path)` | Lower-case extension without the dot, or `''`. |
+| `isElementVisible(el)` | `true` when the element is visible (uses `checkVisibility` when the browser has it). |
+| `nextMicroTask(fn)` | Runs `fn` in the next microtask. |
+| `nextMacroTask(fn)` | Runs `fn` in the next macrotask. |
+| `nextAnimationFrame(fn, doubleFrame = false)` | Runs `fn` on the next animation frame (two frames with `true`); falls back to a timer. |
+| `nextIdle(fn, options)` | Runs `fn` when the browser is idle (`requestIdleCallback`, or a timer). |
+
+```js
+const gs = app._services.globalService
+gs.formatFileSize(1536)                       // '1.5 KB'
+gs.getFileNameFromUrl('/files/report.pdf?v=2') // 'report.pdf'
+gs.getFileExtension('/files/Report.PDF')      // 'pdf'
+```
+
+## Related
+
+[App API](../reference/app-api.md)
+
+
+<!-- ===== file: docs/services/html-sanitizer-service.md ===== -->
+
+# HtmlSanitizer
+
+The default cleaner behind [nt-html](../directives/nt-html.md). Registered as `htmlSanitizer`. It has no dependency.
+
+```js
+const fragment = app._services.htmlSanitizer.sanitize('<b onclick="x()">Hi</b><script>alert(1)</script>')
+// a DocumentFragment that contains only <b>Hi</b>
+```
+
+`sanitize(html)` returns a `DocumentFragment` that is safe to append to the page.
+
+## How it works
+
+1. The text is parsed in an inert `<template>`: no script runs and no image loads while parsing.
+2. A **new** tree is built from the parsed one, creating only the tags and attributes that are on the allowlists. Everything else does not exist in the result.
+3. The result is never converted back to a string, so it cannot be re-parsed into something different (mutation XSS).
+
+## What stays
+
+- **Tags**: `p div span br hr b strong i em u s del ins small mark sub sup abbr q cite kbd code pre blockquote h1-h6 ul ol li dl dt dd table caption colgroup col thead tbody tfoot tr th td a img figure figcaption`.
+- **Attributes**: `class title lang dir` on every tag; `a`: `href target`; `img`: `src alt width height`; `ol`: `start type reversed`; `col`/`colgroup`: `span`; `td`/`th`: `colspan rowspan`.
+- **URLs**: `href` may use `http`, `https`, `mailto`, `tel` or be relative. `src` may use `http`, `https` or be relative; an `img` may also use `data:image/png|gif|jpeg|webp;base64,...`. Control characters inside a URL are ignored first (`java\tscript:` is `javascript:`).
+- A link with `target` always gets `rel="noopener noreferrer"`.
+
+## What goes
+
+- Removed **with their content**: `script style iframe frame frameset object embed applet noscript template svg math link meta base head title noembed noframes`, and anything outside the HTML namespace.
+- Any other tag is removed but its text and allowed children stay (`<form>x</form>` gives `x`).
+- Every attribute not listed above, including `on*`, `style`, `id`, `name`, `data-*` and every `nt-*`. (`id` and `name` are excluded on purpose: they can overwrite global variables, "DOM clobbering".)
+- Comments. Nesting deeper than 100 levels.
+
+## Replace or extend it
+
+The contract is one method: `sanitize(html)` returns a `DocumentFragment`, or a string that is already safe.
+
+```js
+import { createApp, HtmlSanitizer } from 'nitro-framework'
+
+class MySanitizer extends HtmlSanitizer {
+    constructor() {
+        super()
+        this.allowedTags.add('details')
+        this.allowedTags.add('summary')
+        this.allowedAttributes['*'].add('role')
+    }
+}
+const app = createApp().service('htmlSanitizer', MySanitizer)
+```
+
+The lists are instance properties: `allowedTags` (a `Set`), `allowedAttributes` (an object: `'*'` and tag names, each a `Set`), `urlSchemes` (`{ href: [...], src: [...] }`) and `dropWithContent` (a `Set`). To use another library, register any class with a `sanitize(html)` method, for example one that calls DOMPurify.
+
+## Related
+
+[nt-html](../directives/nt-html.md), [Security guide](../guides/security.md)
+
+
+<!-- ===== file: docs/guides/extending.md ===== -->
+
+# Extending the framework
+
+The core knows nothing about your application. Everything specific to it is added from outside with `service`, `directive`, `filter`, `function`, `controller` and `use`. Register your parts **after** `createApp()` and **before** `mount()`.
+
+## A function
+
+```js
+app.function('double', (n) => n * 2)
+```
+
+```html
+<p>{{ double(qty) }}</p>
+```
+
+## A filter
+
+```js
+app.filter('upper', (value, args) => String(value).toUpperCase() + (args[0] ?? ''))
+```
+
+```html
+<p>{{ name | upper:'!' }}</p>
+```
+
+## A service
+
+```js
+class OrderService {
+    constructor(expressionService) {
+        this.expressionService = expressionService
+    }
+    total(order) {
+        return this.expressionService.evaluateExpression('qty * price', order)
+    }
+}
+OrderService.$inject = ['expressionService']
+app.service('orderService', OrderService)
+```
+
+Services are built immediately, in the order you register them. Other services and directives then receive it by name.
+
+## A directive
+
+A directive is a **factory function**: it receives its dependencies and returns an object with `compile`.
+
+```js
+function BindTitle(app, expressionService) {
+    return {
+        compile(attrs, element, scope) {
+            if (element.__title_processed) return // never compile the same element twice
+            element.__title_processed = true
+
+            const expr = attrs['nt-title']
+            const render = () => {
+                const value = expressionService.evaluateExpression(expr, scope)
+                element.setAttribute('title', value ?? '')
+            }
+
+            render()
+            ;(expressionService.extractPropertyPaths(expr) ?? []).forEach((path) => app.watch(path, scope, render))
+        },
+    }
+}
+BindTitle.$inject = ['app', 'expressionService']
+
+app.directive('nt-title', BindTitle)
+```
+
+```html
+<span nt-title="user.name">hover</span>
+```
+
+The contract:
+
+- `compile(attrs, element, scope, controller)` is called once per element. `attrs` is an object of the element's attributes (a `data-` prefix is removed from the names).
+- `priority` (number, default `0`): higher runs first. `terminal: true`: the directive takes over the element and its children; the rest of the element is not compiled by the scan (this is how `nt-for` and `nt-if` work). A non-terminal `compile` that returns `false` stops the processing of that element.
+- Listen with `app.watch(path, scope, callback)`; use `expressionService.extractPropertyPaths(expr)` to find the paths inside an expression. Watches made through `app` are released when the context is destroyed.
+- To compile children you create (as `nt-for` does), call `app.detectElements(child, childScope, controller, false)` and release their listeners with `app.createScopeLife(childScope)`.
+- Set `$inject` on every directive and service you write if your build renames identifiers.
+- Name the directive with the `nt-` prefix only for framework-style directives; use your own prefix (`app-`) for application directives, so they cannot collide with future built-in names.
+
+## A controller or component
+
+See [Components](../concepts/components.md).
+
+## A plugin
+
+A plugin bundles several registrations:
+
+```js
+const orders = {
+    install(app, options) {
+        app.service('orderService', OrderService)
+        app.function('orderTotal', (o) => o.qty * o.price)
+        app.directive('nt-title', BindTitle)
+    },
+}
+app.use(orders, { currency: 'USD' })
+```
+
+`use(plugin, options)` accepts a function `(app, options)` or an object with `install(app, options)`.
+
+## Another calendar
+
+```js
+app._services.dateService.registerCalendar('myCalendar', calendar)
+```
+
+See [DateService](../services/date-service.md) for the shape of a calendar.
+
+## Rules for AI assistants
+
+- Show the real registration API above. Do not invent `app.component()`, `app.filter` chains with `$filter`, `module.directive` or `link` functions.
+- A directive's `compile` function is also its "link": there is no separate link phase.
+
+
+<!-- ===== file: docs/guides/security.md ===== -->
+
+# Security
+
+Nitro Framework runs in the browser and works on HTML that already is in the page. These are the rules that keep it safe.
+
+## Expressions are not code
+
+Expressions are parsed by the framework; they are never passed to `eval` or `new Function`. They cannot call methods of your objects, assign values, or reach `constructor`, `prototype` or `__proto__`. Only functions that you register can be called.
+
+## Text from data is safe by default
+
+`{{ }}` and `nt-text` insert **text**. HTML in the value is shown as characters, not run.
+
+## HTML from data is cleaned
+
+`nt-html` passes the HTML through the [HtmlSanitizer](../services/html-sanitizer-service.md): scripts, event handlers, `style`, forms, frames, `svg`, `javascript:` URLs and every `nt-*` attribute are removed. The result is built from allowlists, not by deleting known bad things.
+
+`trusted="true"` switches the cleaning off. Rules:
+
+- Use it only for HTML written by the application's author. Never for text typed by a user or text from a store that users can edit.
+- It must be written in the template. `trusted="{{ x }}"` is ignored, so data can never switch cleaning off.
+- If no sanitizer is registered and `trusted="true"` is absent, `nt-html` throws instead of rendering.
+
+## `nt-compile` is for trusted templates only
+
+`nt-compile` inserts HTML **and runs the directives in it** (`nt-click`, `nt-html trusted`, ...). Never feed it text that a user can influence.
+
+## Attributes
+
+`{{ }}` in attributes such as `href` and `src` is not filtered. A value like `javascript:...` coming from data into `href="{{ url }}"` would run when clicked. Validate URLs that come from users before putting them in the scope, or use `nt-html` for user-written links (the sanitizer checks the scheme).
+
+## Content-Security-Policy
+
+The framework does not use `eval`, `new Function` or inline event attributes, so it works with a strict CSP (`script-src 'self'`) when loaded as a file.
+
+## Reporting
+
+Report security problems privately to the maintainer ([nitrosystem](https://github.com/nitrosystem)) rather than in a public issue.
+
+
+<!-- ===== file: docs/guides/compatibility.md ===== -->
+
+# Compatibility
+
+## Browsers and language level
+
+- The source and the bundles are **ES2020**. They need a browser with `Map`, `Set`, `WeakMap`, classes, optional chaining and nullish coalescing: current Chrome, Edge, Firefox and Safari. Internet Explorer is not supported.
+- Optional browser features are used when present and have a fallback: `checkVisibility`, `structuredClone`, `requestIdleCallback`, `queueMicrotask`, `Intl.RelativeTimeFormat`.
+- `nt-date` uses `Intl` for month names, weekday names, digits and relative text; wording depends on the browser's locale data.
+- `nt-maxlength` uses `document.execCommand('insertText')` to cut pasted and dropped text.
+
+## No build step needed
+
+`dist/nitro-framework.iife.min.js` is a classic script (global `NitroFramework`); `dist/nitro-framework.esm.min.js` is an ES module. See [Build and distribution](distribution.md).
+
+## Pages with old scripts (ASP.NET MS Ajax, legacy libraries)
+
+Some legacy page scripts replace `String.prototype.trim`, `startsWith` and `endsWith` with incompatible versions (for example a `startsWith` that ignores its second argument). The framework **does not call those native methods** in its core paths; it uses its own helpers (`utils/string.util.js`) and `indexOf`/regular expressions. The test suite runs twice, the second time with such overrides installed, so this stays true.
+
+If you write directives or services for such pages, avoid `String.prototype.trim/startsWith/endsWith` with unusual arguments too.
+
+## Size
+
+The minified bundle is about 17 KB gzipped (the build fails above 20 KB). There are no runtime dependencies.
+
+
+<!-- ===== file: docs/guides/from-angularjs.md ===== -->
+
+# Coming from AngularJS
+
+Nitro Framework looks like AngularJS 1.x (HTML attributes, `{{ }}`, dependency injection by name), but it is a much smaller and different engine. Use this table before you assume anything.
+
+| AngularJS | Nitro Framework |
+| --- | --- |
+| `ng-*` directives | `nt-*` directives (17 of them, see [Directives](../directives/README.md)) |
+| `ng-repeat="x in xs track by x.id"` | `nt-for="x in xs track by x.id"` (loop variable `index`, not `$index`) |
+| `ng-repeat="(k, v) in obj"` | does not exist (arrays and iterables only) |
+| `ng-if`, `ng-show`, `ng-hide` | `nt-if`, `nt-show`, `nt-hide` |
+| `ng-else`, `ng-switch` | do not exist |
+| `ng-model` | `nt-model` (no `ng-model-options`, no `$dirty`/`$valid`, text and number inputs give strings) |
+| `ng-click="fn($event)"` | `nt-click="fn(args)"`: the **element** is passed last, **no event object, no `$event`** |
+| `ng-change` | `nt-change` (the native `change` event, not on every keystroke) |
+| `ng-class="{active: on}"` | `nt-class="{'active': on}"` (single-quoted names required) |
+| `ng-style` | `nt-style="{'width': w + 'px'}"` |
+| `ng-bind`, `ng-bind-html` | `nt-text`, `nt-html` (sanitized by default) |
+| `ng-href` | `nt-link` (or just `href="{{ x }}"`) |
+| `ng-disabled`, `ng-readonly`, `ng-maxlength` | `nt-disabled`, `nt-readonly`, `nt-maxlength` |
+| `ng-controller`, `$scope` | no `$scope`: you mount a plain object. `app.controller` and `spawn` for controller classes |
+| `{{ value \| filter }}` with built-in filters (`date`, `currency`, `orderBy`, `limitTo`, ...) | `{{ value \| filter }}` syntax exists, but **no filters are built in**. `date(value, format)` is a built-in *function* |
+| digest cycle, `$apply`, `$watch(fn, true)` | none: property setters notify listeners ([Reactivity](../concepts/reactivity.md)) |
+| `$http`, `$q`, `$timeout`, `$routeProvider`, `$resource` | none. Use `fetch`, `Promise`, `setTimeout` and your own router |
+| `angular.module(...).directive/service/factory/provider` | `app.directive`, `app.service` (classes), no `factory`/`provider`/`module` |
+| `.component()`, `templateUrl`, `$ctrl`, `$onChanges` | `spawn({ controller, bindings }, locals)` with `$onInit` and `$onDestroy` only |
+| `::value` one-time binding | `::value` (same idea) |
+| `{{ obj.method() }}` | not allowed in expressions |
+
+What is the same: attribute-based directives, `{{ }}` interpolation in text and attributes, dependency injection by parameter name (with `$inject` for minifiers), `track by`, one-time bindings, isolated scopes for rows (`Object.create(parent)`).
+
+## Rules for AI assistants
+
+When a user brings AngularJS code, convert it with this table, **say what has no equivalent**, and never output `ng-*` attributes, `$scope`, `$apply` or `$http` as if they worked.
+
+
+<!-- ===== file: docs/guides/distribution.md ===== -->
+
+# Build and distribution
+
+## Files
+
+`npm run build` writes to `dist/`:
+
+| File | Use |
+| --- | --- |
+| `nitro-framework.esm.js` | Readable ES module (debugging). |
+| `nitro-framework.esm.min.js` | Minified ES module: `<script type="module">` and bundlers. |
+| `nitro-framework.iife.min.js` | Minified classic script. Global name `NitroFramework`. |
+| `*.min.js.gz`, `*.min.js.br` | Pre-compressed copies of the minified files. |
+| `*.map` | Source maps. |
+
+Identifiers are **not** renamed by the minifier: dependency injection reads parameter names (and the built-ins declare `$inject` as well). If you bundle the framework into your own build and rename identifiers, declare `$inject` on your own classes ([Dependency injection](../concepts/dependency-injection.md)).
+
+The build fails when a minified file exceeds 20 KB gzipped.
+
+## Use in a page
+
+Classic script:
+
+```html
+<script src="dist/nitro-framework.iife.min.js"></script>
+<script>
+    const app = NitroFramework.createApp()
+    app.mount('#app', { user: { name: 'Ana' } })
+</script>
+```
+
+ES module:
+
+```html
+<script type="module">
+    import { createApp } from './dist/nitro-framework.esm.min.js'
+    createApp().mount('#app', { user: { name: 'Ana' } })
+</script>
+```
+
+With npm and a bundler:
+
+```js
+import { createApp } from 'nitro-framework'
+```
+
+The classic-script global exposes the same names as the module: `createApp`, `NitroApp`, `ExpressionService`, `GlobalService`, `DateService`, `HtmlSanitizer`.
+
+## Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm test` | Runs every test file twice (normally, and with legacy `String.prototype` overrides installed). Includes the documentation checks. |
+| `npm run build` | Builds `dist/`. |
+| `npm run test:dist` | Runs the built bundles in jsdom. |
+| `npm run docs:build` | Regenerates `llms-full.txt` from `docs/`. |
+
+## Versions
+
+The package follows semantic versioning. Every release is a git tag (`v0.1.0`), so the documentation of a version can be read at `https://github.com/nitrosystem/nitro-framework/tree/v0.1.0/docs`. See [CHANGELOG](../../CHANGELOG.md).

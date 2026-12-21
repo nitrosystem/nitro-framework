@@ -1,0 +1,22 @@
+# Compatibility
+
+## Browsers and language level
+
+- The source and the bundles are **ES2020**. They need a browser with `Map`, `Set`, `WeakMap`, classes, optional chaining and nullish coalescing: current Chrome, Edge, Firefox and Safari. Internet Explorer is not supported.
+- Optional browser features are used when present and have a fallback: `checkVisibility`, `structuredClone`, `requestIdleCallback`, `queueMicrotask`, `Intl.RelativeTimeFormat`.
+- `nt-date` uses `Intl` for month names, weekday names, digits and relative text; wording depends on the browser's locale data.
+- `nt-maxlength` uses `document.execCommand('insertText')` to cut pasted and dropped text.
+
+## No build step needed
+
+`dist/nitro-framework.iife.min.js` is a classic script (global `NitroFramework`); `dist/nitro-framework.esm.min.js` is an ES module. See [Build and distribution](distribution.md).
+
+## Pages with old scripts (ASP.NET MS Ajax, legacy libraries)
+
+Some legacy page scripts replace `String.prototype.trim`, `startsWith` and `endsWith` with incompatible versions (for example a `startsWith` that ignores its second argument). The framework **does not call those native methods** in its core paths; it uses its own helpers (`utils/string.util.js`) and `indexOf`/regular expressions. The test suite runs twice, the second time with such overrides installed, so this stays true.
+
+If you write directives or services for such pages, avoid `String.prototype.trim/startsWith/endsWith` with unusual arguments too.
+
+## Size
+
+The minified bundle is about 17 KB gzipped (the build fails above 20 KB). There are no runtime dependencies.

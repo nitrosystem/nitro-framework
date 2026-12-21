@@ -1,0 +1,63 @@
+# nitro-framework
+
+> Nitro Framework is a small reactive framework for HTML pages: `nt-*` directives, `{{ }}` interpolation, a safe expression language, dependency injection and automatic updates. AngularJS-like in feel, but a different engine: no `$scope`, no digest, no built-in filters. It is the client-side runtime of Business Engine. ES2020, zero dependencies.
+
+Read the AI guide first, then the page of the directive or concept in question. `docs/api.json` is the machine-readable reference (directives, options, services, functions, app methods, and `doesNotExist`). Pages on `main` describe the latest code; for a released version replace `main` with the tag (for example `v0.1.0`).
+
+## Start
+
+- [AI guide](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/ai-guide.md): rules for answering users correctly, what does not exist
+- [Documentation index](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/README.md): map of all pages
+- [Getting started](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/getting-started.md): install and the smallest page
+- [API reference (JSON)](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/api.json): machine-readable names and options
+
+## Directives
+
+- [Directives overview](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/directives/README.md): the 17 directives and their priority
+- [nt-text](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/directives/nt-text.md): text from an expression
+- [nt-html](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/directives/nt-html.md): sanitized HTML, `trusted="true"`
+- [nt-compile](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/directives/nt-compile.md): trusted template whose directives run
+- [nt-date](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/directives/nt-date.md): formatted or relative date
+- [nt-link](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/directives/nt-link.md): sets href
+- [nt-class](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/directives/nt-class.md): classes by conditions, single-quoted names
+- [nt-style](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/directives/nt-style.md): inline CSS from expressions
+- [nt-show](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/directives/nt-show.md): show with display
+- [nt-hide](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/directives/nt-hide.md): hide with display
+- [nt-if](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/directives/nt-if.md): add or remove from the DOM, lazy
+- [nt-for](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/directives/nt-for.md): repeat for a list, track by
+- [nt-model](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/directives/nt-model.md): two-way binding
+- [nt-disabled](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/directives/nt-disabled.md): disabled from a condition
+- [nt-readonly](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/directives/nt-readonly.md): readonly from a condition
+- [nt-maxlength](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/directives/nt-maxlength.md): character limit from data
+- [nt-click](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/directives/nt-click.md): call a scope function on click
+- [nt-change](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/directives/nt-change.md): call a scope function on change
+
+## Concepts
+
+- [Reactivity](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/concepts/reactivity.md): what is detected and what is not
+- [Interpolation](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/concepts/interpolation.md): `{{ }}` in text and attributes, one-time values
+- [App, contexts and lifecycle](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/concepts/app-and-lifecycle.md): mount, destroy, events
+- [Components](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/concepts/components.md): spawn, bindings, hooks
+- [Dependency injection](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/concepts/dependency-injection.md): by name, `$inject`
+
+## Reference
+
+- [Expressions](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/reference/expressions.md): grammar, what is not supported
+- [NitroApp API](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/reference/app-api.md): all app and context methods
+- [ExpressionService](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/services/expression-service.md): evaluate expressions, registries
+- [DateService](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/services/date-service.md): dates, tokens, calendars
+- [GlobalService](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/services/global-service.md): helpers
+- [HtmlSanitizer](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/services/html-sanitizer-service.md): allowlists, replacing it
+
+## Guides
+
+- [Extending](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/guides/extending.md): functions, filters, services, directives, plugins
+- [Security](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/guides/security.md): expressions, sanitizing, trusted content
+- [Compatibility](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/guides/compatibility.md): browsers, legacy pages
+- [Coming from AngularJS](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/guides/from-angularjs.md): what maps and what does not
+- [Build and distribution](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/guides/distribution.md): bundles and scripts
+
+## Optional
+
+- [All documentation in one file](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/llms-full.txt): generated, same content as the pages above
+- [Changelog](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/CHANGELOG.md): changes per version

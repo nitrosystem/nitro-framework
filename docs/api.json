@@ -1,0 +1,605 @@
+{
+  "name": "nitro-framework",
+  "version": "0.1.0",
+  "description": "Reactive bindings, directives, dependency injection and expressions. ES2020, zero dependencies, no build step needed.",
+  "repository": "https://github.com/nitrosystem/nitro-framework",
+  "docs": {
+    "index": "https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/README.md",
+    "aiGuide": "https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/ai-guide.md",
+    "llms": "https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/llms.txt",
+    "llmsFull": "https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/llms-full.txt",
+    "rawBase": "https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/",
+    "note": "For a released version replace 'main' in rawBase with the tag, e.g. v0.1.0."
+  },
+  "usage": {
+    "module": "import { createApp } from 'nitro-framework'; const app = createApp(); app.mount('#app', scope)",
+    "script": "<script src=\"dist/nitro-framework.iife.min.js\"></script> NitroFramework.createApp().mount('#app', scope)",
+    "browserGlobal": "NitroFramework"
+  },
+  "exports": [
+    "NitroApp",
+    "createApp",
+    "ExpressionService",
+    "GlobalService",
+    "DateService",
+    "HtmlSanitizer"
+  ],
+  "directivePrefix": "nt-",
+  "directives": [
+    {
+      "name": "nt-text",
+      "group": "content",
+      "value": "expression",
+      "summary": "Sets the text of the element (plain text, JSON for non-strings).",
+      "priority": 0,
+      "terminal": false,
+      "requires": [
+        "expressionService"
+      ],
+      "options": [
+        {
+          "name": "listen",
+          "values": "false",
+          "default": "on (listens)",
+          "summary": "listen=\"false\" evaluates once and does not watch the data"
+        },
+        {
+          "name": "literal",
+          "values": "true",
+          "default": "off",
+          "summary": "when the expression gives null/undefined, use the expression text itself"
+        }
+      ],
+      "notes": [],
+      "doc": "docs/directives/nt-text.md"
+    },
+    {
+      "name": "nt-html",
+      "group": "content",
+      "value": "expression",
+      "summary": "Puts HTML in the element after cleaning it with the htmlSanitizer service.",
+      "priority": 0,
+      "terminal": false,
+      "requires": [
+        "expressionService",
+        "htmlSanitizer"
+      ],
+      "options": [
+        {
+          "name": "trusted",
+          "values": "true",
+          "default": "off",
+          "summary": "skips the cleaning; only when written in the template (trusted=\"{{ x }}\" is ignored)"
+        },
+        {
+          "name": "listen",
+          "values": "false",
+          "default": "on (listens)",
+          "summary": "listen=\"false\" evaluates once and does not watch the data"
+        },
+        {
+          "name": "literal",
+          "values": "true",
+          "default": "off",
+          "summary": "when the expression gives null/undefined, use the expression text itself"
+        }
+      ],
+      "notes": [
+        "The inserted HTML is not compiled; use nt-compile for that (trusted templates only)."
+      ],
+      "doc": "docs/directives/nt-html.md"
+    },
+    {
+      "name": "nt-compile",
+      "group": "content",
+      "value": "expression (gives an HTML template)",
+      "summary": "Inserts a template and runs the directives and {{ }} inside it with the current scope. HTML is NOT cleaned: trusted templates only.",
+      "priority": 0,
+      "terminal": false,
+      "requires": [
+        "expressionService"
+      ],
+      "options": [
+        {
+          "name": "listen",
+          "values": "false",
+          "default": "on (listens)",
+          "summary": "listen=\"false\" evaluates once and does not watch the data"
+        }
+      ],
+      "notes": [],
+      "doc": "docs/directives/nt-compile.md"
+    },
+    {
+      "name": "nt-date",
+      "group": "content",
+      "value": "expression (date value)",
+      "summary": "Shows a formatted or relative date.",
+      "priority": 0,
+      "terminal": false,
+      "requires": [
+        "expressionService",
+        "dateService"
+      ],
+      "options": [
+        {
+          "name": "format",
+          "values": "token pattern",
+          "default": "YYYY-MM-DD HH:mm",
+          "summary": "YYYY YY MMMM MMM MM M DD D dddd ddd HH H hh h mm m ss s SSS A a, [literal]"
+        },
+        {
+          "name": "relative",
+          "values": "true",
+          "default": "off",
+          "summary": "'5 minutes ago' style text; format is ignored"
+        },
+        {
+          "name": "locale",
+          "values": "language tag",
+          "default": "en",
+          "summary": "language of month and day names"
+        },
+        {
+          "name": "digits",
+          "values": "native|latn|<Intl numbering system>",
+          "default": "native",
+          "summary": "digit system"
+        },
+        {
+          "name": "calendar",
+          "values": "calendar name",
+          "default": "gregory",
+          "summary": "only gregory is built in; others are registered by the application"
+        },
+        {
+          "name": "listen",
+          "values": "false",
+          "default": "on (listens)",
+          "summary": "listen=\"false\" evaluates once and does not watch the data"
+        }
+      ],
+      "notes": [],
+      "doc": "docs/directives/nt-date.md"
+    },
+    {
+      "name": "nt-link",
+      "group": "content",
+      "value": "expression giving a string, a text with {{ }}, or a ready-made address",
+      "summary": "Sets the href of the element.",
+      "priority": 0,
+      "terminal": false,
+      "requires": [
+        "expressionService"
+      ],
+      "options": [],
+      "notes": [],
+      "doc": "docs/directives/nt-link.md"
+    },
+    {
+      "name": "nt-class",
+      "group": "display",
+      "value": "object-like text: {'class names': condition, ...}",
+      "summary": "Adds/removes CSS classes by conditions. Class names must be in single quotes; conditions cannot contain a comma or '}'.",
+      "priority": 0,
+      "terminal": false,
+      "requires": [
+        "expressionService"
+      ],
+      "options": [],
+      "notes": [],
+      "doc": "docs/directives/nt-class.md"
+    },
+    {
+      "name": "nt-style",
+      "group": "display",
+      "value": "object-like text: {'css-property': expression, ...}",
+      "summary": "Sets inline CSS properties; null/undefined/false/'' remove the property; numbers get no unit.",
+      "priority": 0,
+      "terminal": false,
+      "requires": [
+        "expressionService"
+      ],
+      "options": [],
+      "notes": [],
+      "doc": "docs/directives/nt-style.md"
+    },
+    {
+      "name": "nt-show",
+      "group": "display",
+      "value": "condition",
+      "summary": "Shows the element (display) when true; sets nt-show-val; broadcasts onElementDisplayChange when it becomes visible.",
+      "priority": 0,
+      "terminal": false,
+      "requires": [
+        "expressionService",
+        "globalService"
+      ],
+      "options": [],
+      "notes": [],
+      "doc": "docs/directives/nt-show.md"
+    },
+    {
+      "name": "nt-hide",
+      "group": "display",
+      "value": "condition",
+      "summary": "Hides the element (display: none) when true; sets nt-hide-val.",
+      "priority": 0,
+      "terminal": false,
+      "requires": [
+        "expressionService",
+        "globalService"
+      ],
+      "options": [],
+      "notes": [],
+      "doc": "docs/directives/nt-hide.md"
+    },
+    {
+      "name": "nt-if",
+      "group": "structure",
+      "value": "condition (::condition = one time)",
+      "summary": "Keeps the element in the DOM only while true; content is compiled lazily on first true.",
+      "priority": 90,
+      "terminal": true,
+      "requires": [
+        "expressionService"
+      ],
+      "options": [],
+      "notes": [],
+      "doc": "docs/directives/nt-if.md"
+    },
+    {
+      "name": "nt-for",
+      "group": "structure",
+      "value": "'item in list' or 'item in list track by expression' (list may be ::list)",
+      "summary": "Repeats the element for every item of an array/iterable; row variables: the item name and index.",
+      "priority": 100,
+      "terminal": true,
+      "requires": [
+        "expressionService"
+      ],
+      "options": [],
+      "notes": [
+        "Rows get nt-for-clone and nt-for-index attributes.",
+        "No (key, value) in object form."
+      ],
+      "doc": "docs/directives/nt-for.md"
+    },
+    {
+      "name": "nt-model",
+      "group": "form",
+      "value": "writable property path",
+      "summary": "Two-way binding for input, checkbox, radio, select, textarea. Text/number values are strings, checkbox is boolean.",
+      "priority": 0,
+      "terminal": false,
+      "requires": [
+        "expressionService"
+      ],
+      "options": [],
+      "notes": [],
+      "doc": "docs/directives/nt-model.md"
+    },
+    {
+      "name": "nt-disabled",
+      "group": "form",
+      "value": "condition",
+      "summary": "Sets element.disabled on the next animation frame.",
+      "priority": 0,
+      "terminal": false,
+      "requires": [
+        "expressionService",
+        "globalService"
+      ],
+      "options": [],
+      "notes": [],
+      "doc": "docs/directives/nt-disabled.md"
+    },
+    {
+      "name": "nt-readonly",
+      "group": "form",
+      "value": "condition",
+      "summary": "Sets or removes the readonly attribute.",
+      "priority": 0,
+      "terminal": false,
+      "requires": [
+        "expressionService",
+        "globalService"
+      ],
+      "options": [],
+      "notes": [],
+      "doc": "docs/directives/nt-readonly.md"
+    },
+    {
+      "name": "nt-maxlength",
+      "group": "form",
+      "value": "expression giving a number",
+      "summary": "Limits characters of input/textarea (typing, paste, drop) from data.",
+      "priority": 0,
+      "terminal": false,
+      "requires": [
+        "expressionService",
+        "globalService"
+      ],
+      "options": [],
+      "notes": [],
+      "doc": "docs/directives/nt-maxlength.md"
+    },
+    {
+      "name": "nt-click",
+      "group": "events",
+      "value": "call: path(arg, ...)",
+      "summary": "Calls a function found on the scope with the arguments and the element as the LAST argument. No event object, no $event.",
+      "priority": 0,
+      "terminal": false,
+      "requires": [
+        "expressionService"
+      ],
+      "options": [],
+      "notes": [],
+      "doc": "docs/directives/nt-click.md"
+    },
+    {
+      "name": "nt-change",
+      "group": "events",
+      "value": "call: path(arg, ...)",
+      "summary": "Same as nt-click for the change event.",
+      "priority": 0,
+      "terminal": false,
+      "requires": [
+        "expressionService"
+      ],
+      "options": [],
+      "notes": [],
+      "doc": "docs/directives/nt-change.md"
+    }
+  ],
+  "attributesHandledByTheApp": [
+    {
+      "name": "nt-once",
+      "summary": "Every {{ }} of the element (text and attributes) is evaluated once and never watched."
+    },
+    {
+      "name": "nt-controller",
+      "summary": "On a non-root element: the scan of the parent does not enter it."
+    }
+  ],
+  "attributesWrittenByTheFramework": [
+    "nt-for-clone",
+    "nt-for-index",
+    "nt-if-val",
+    "nt-show-val",
+    "nt-hide-val"
+  ],
+  "services": [
+    {
+      "name": "expressionService",
+      "class": "ExpressionService",
+      "summary": "Parses and evaluates expressions; owns the filters and functions registries.",
+      "doc": "docs/services/expression-service.md"
+    },
+    {
+      "name": "globalService",
+      "class": "GlobalService",
+      "summary": "Small helpers (JSON, URLs, file names, timing).",
+      "doc": "docs/services/global-service.md"
+    },
+    {
+      "name": "dateService",
+      "class": "DateService",
+      "summary": "Date parsing and formatting, calendars, relative time; registers the expression function date().",
+      "doc": "docs/services/date-service.md"
+    },
+    {
+      "name": "htmlSanitizer",
+      "class": "HtmlSanitizer",
+      "summary": "Allowlist HTML cleaner used by nt-html; replaceable.",
+      "doc": "docs/services/html-sanitizer-service.md"
+    }
+  ],
+  "functions": [
+    {
+      "name": "date",
+      "signature": "date(value, format, calendar, locale)",
+      "summary": "Formats a date (DateService.format)."
+    }
+  ],
+  "filters": [],
+  "expressions": {
+    "supported": [
+      "numbers",
+      "'single' and \"double\" quoted strings",
+      "true false null undefined NaN",
+      "property paths a.b, a?.b, a[0], a['k'], a[row.k]",
+      "! - + (unary)",
+      "* / %",
+      "+ -",
+      "< > <= >=",
+      "== != === !==",
+      "&& || (and, or)",
+      "??",
+      "cond ? a : b (nested)",
+      "( )",
+      "name(args) calls to registered functions",
+      "value | filter:arg (registered filters; args are numbers, booleans, quoted strings)",
+      "::expression one-time prefix"
+    ],
+    "notSupported": [
+      "method calls (a.b())",
+      "object and array literals",
+      "assignment, ++, --, +=",
+      "template literals",
+      "arrow functions",
+      "typeof, in, instanceof, new",
+      "** and bit operators",
+      "built-in filters (none exist)"
+    ],
+    "doc": "docs/reference/expressions.md"
+  },
+  "app": {
+    "methods": [
+      {
+        "name": "service",
+        "signature": "service(name, Class)",
+        "summary": "Builds new Class(...deps) now and stores it as name."
+      },
+      {
+        "name": "directive",
+        "signature": "directive(name, factory)",
+        "summary": "Registers a directive factory under an attribute name."
+      },
+      {
+        "name": "filter",
+        "signature": "filter(name, fn)",
+        "summary": "Registers a filter fn(value, args[]) on expressionService."
+      },
+      {
+        "name": "function",
+        "signature": "function(name, fn)",
+        "summary": "Registers a function callable inside expressions."
+      },
+      {
+        "name": "controller",
+        "signature": "controller(name, Class)",
+        "summary": "Registers a controller class by name."
+      },
+      {
+        "name": "use",
+        "signature": "use(plugin, options?)",
+        "summary": "Plugin = function(app, options) or {install(app, options)}."
+      },
+      {
+        "name": "hasController",
+        "signature": "hasController(name)",
+        "summary": "True when a controller with that name is registered."
+      },
+      {
+        "name": "create",
+        "signature": "create(def, locals?)",
+        "summary": "Builds a controller with dependencies injected (no new context)."
+      },
+      {
+        "name": "spawn",
+        "signature": "spawn(def, locals?)",
+        "summary": "Builds a controller in its own context; def is a class or {controller, bindings}; returns the context."
+      },
+      {
+        "name": "mount",
+        "signature": "mount(target, scope, options?)",
+        "summary": "Scans an element (selector or node); returns the context."
+      },
+      {
+        "name": "createIsolatedContext",
+        "signature": "createIsolatedContext()",
+        "summary": "New context linked to this one."
+      },
+      {
+        "name": "destroy",
+        "signature": "destroy()",
+        "summary": "Removes every listener of the context and its children; runs $onDestroy."
+      },
+      {
+        "name": "detectElements",
+        "signature": "detectElements(element, scope, controller, isRoot?, skipSelfDirection?)",
+        "summary": "Scans an element and compiles its directives."
+      },
+      {
+        "name": "interpolate",
+        "signature": "interpolate(template, scope)",
+        "summary": "Final text of a template with {{ }}."
+      },
+      {
+        "name": "watchTemplate",
+        "signature": "watchTemplate(template, scope, render)",
+        "summary": "Calls render when a path used in the template changes."
+      },
+      {
+        "name": "bindAttributes",
+        "signature": "bindAttributes(element, scope)",
+        "summary": "Binds the {{ }} of the attributes of an element."
+      },
+      {
+        "name": "watch",
+        "signature": "watch(path, scope, callback)",
+        "summary": "callback(newValue, oldValue) when the path changes; returns a stop function."
+      },
+      {
+        "name": "getWatchCount",
+        "signature": "getWatchCount()",
+        "summary": "Live watches in this context and its children."
+      },
+      {
+        "name": "createScopeLife",
+        "signature": "createScopeLife(scope)",
+        "summary": "Returns a function that removes everything subscribed with scope."
+      },
+      {
+        "name": "resolvePropReference",
+        "signature": "resolvePropReference(path, scope)",
+        "summary": "Returns {parent, key} of a path."
+      },
+      {
+        "name": "updateModel",
+        "signature": "updateModel(path, value, scope)",
+        "summary": "Writes a value by path."
+      },
+      {
+        "name": "notify",
+        "signature": "notify(path, scope)",
+        "summary": "Forces listeners of a path to run."
+      },
+      {
+        "name": "notifyResolved",
+        "signature": "notifyResolved(parent, key, force?)",
+        "summary": "Low-level notify for parent[key]."
+      },
+      {
+        "name": "on",
+        "signature": "on(eventName, callback)",
+        "summary": "Subscribes to a context event; returns an unsubscribe function."
+      },
+      {
+        "name": "broadcast",
+        "signature": "broadcast(eventName, ...args)",
+        "summary": "Calls the listeners of this context."
+      },
+      {
+        "name": "clearListeners",
+        "signature": "clearListeners(eventName?)",
+        "summary": "Removes the listeners of one event or all."
+      }
+    ],
+    "doc": "docs/reference/app-api.md"
+  },
+  "lifecycleHooks": [
+    "$onInit",
+    "$onDestroy"
+  ],
+  "doesNotExist": [
+    "ng-* directives",
+    "$scope",
+    "$apply",
+    "$digest",
+    "$watch",
+    "$http",
+    "$q",
+    "$timeout",
+    "$routeProvider",
+    "angular.module",
+    ".component()",
+    "templateUrl",
+    "$ctrl",
+    "nt-else",
+    "nt-switch",
+    "nt-src",
+    "nt-bind",
+    "nt-repeat",
+    "nt-submit",
+    "nt-keyup",
+    "nt-focus",
+    "nt-element",
+    "$event in nt-click",
+    "(key, value) in object in nt-for",
+    "built-in filters",
+    "a Persian/Jalali calendar in the core"
+  ]
+}
