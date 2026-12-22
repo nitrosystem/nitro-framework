@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/assets/logo.svg" alt="Nitro Framework" width="320">
+  <img src="https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/assets/logo.png" alt="Nitro Framework" width="320">
 </p>
 
 # nitro-framework
@@ -12,7 +12,7 @@ It is the client-side runtime of Business Engine, and a general-purpose framewor
 
 ```html
 <div id="app">
-    <input nt-model="name">
+    <input nt-model="name" />
     <p>Hello {{ name }}!</p>
     <ul>
         <li nt-for="todo in todos track by todo.id" nt-class="{'done': todo.done}">{{ todo.title }}</li>

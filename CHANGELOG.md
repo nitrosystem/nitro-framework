@@ -13,7 +13,7 @@ All notable changes to this project are written here. The format follows [Keep a
 
 ### Added
 
-- Logo (`assets/logo.svg`, `assets/logo-mark.svg`).
+- Logo (`assets/logo.png`).
 
 ### Changed
 
