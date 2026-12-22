@@ -10,6 +10,7 @@ globalThis.document = dom.window.document
 globalThis.Node = dom.window.Node
 globalThis.Element = dom.window.Element
 globalThis.Event = dom.window.Event
+globalThis.getComputedStyle = dom.window.getComputedStyle.bind(dom.window)
 const api = await import('../src/index.js')
 const { buildLlmsFull, docsInOrder } = await import('../scripts/build-docs.mjs')
 
@@ -193,13 +194,31 @@ ok(
 {
     const gs = app._services.globalService
     const ds = app._services.dateService
+    const gsMethods = Object.getOwnPropertyNames(api.GlobalService.prototype).filter((n) => n !== 'constructor')
     ok(
-        'C4 GlobalService examples',
-        gs.formatFileSize(1536) === '1.5 KB' &&
-            gs.getFileNameFromUrl('/files/report.pdf?v=2') === 'report.pdf' &&
-            gs.getFileExtension('/files/Report.PDF') === 'pdf',
-        gs.formatFileSize(1536),
+        'C4 GlobalService has exactly the two methods the directives use',
+        same(gsMethods, ['isElementVisible', 'nextAnimationFrame']),
+        gsMethods.join(', '),
     )
+    ok('C4a isElementVisible is false for a non-element', gs.isElementVisible(null) === false)
+
+    // the subclass example of global-service.md
+    const text = read('docs/services/global-service.md')
+    const block = /```js\n(import \{ createApp, GlobalService \} from 'nitro-framework'[\s\S]*?)\n```/.exec(text)
+    ok('C4b the subclass example is in global-service.md', !!block)
+    if (block) {
+        const code = block[1].replace(/^import .*\n/, '').replace(/\nconst app = /, '\nreturn ')
+        const a = new Function('createApp', 'GlobalService', code)(api.createApp, api.GlobalService)
+        const host = document.createElement('div')
+        host.innerHTML = '<p nt-show="open">x</p><input nt-maxlength="3">'
+        a.mount(host, { open: false })
+        ok(
+            'C4c a GlobalService subclass keeps the directives working and adds its own method',
+            a._services.globalService.formatFileSize(2048) === '2.0 KB' &&
+                host.querySelector('p').style.display === 'none',
+            host.innerHTML,
+        )
+    }
     ok(
         'C5 DateService examples',
         ds.format('2026-12-01', 'DD MMM YYYY') === '01 Dec 2026' &&

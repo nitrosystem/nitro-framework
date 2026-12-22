@@ -1,13 +1,11 @@
 /** @typedef {import('../../app.js').NitroApp} NitroApp */
 /** @typedef {import('../../services/expression.service.js').ExpressionService} ExpressionService */
-/** @typedef {import('../../services/global.service.js').GlobalService} GlobalService */
 
 /**
  * @param {NitroApp} app
  * @param {ExpressionService} expressionService
- * @param {GlobalService} globalService
  */
-export function BindReadonly(app, expressionService, globalService) {
+export function BindReadonly(app, expressionService) {
     return {
         compile: function (attrs, element, scope) {
             if (element.__b_readonly_processed) return
@@ -33,4 +31,4 @@ export function BindReadonly(app, expressionService, globalService) {
 }
 
 // Names for dependency injection (a bundler may rename the real parameters).
-BindReadonly.$inject = ['app', 'expressionService', 'globalService']
+BindReadonly.$inject = ['app', 'expressionService']

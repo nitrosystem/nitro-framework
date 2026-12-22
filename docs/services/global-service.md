@@ -1,30 +1,37 @@
 # GlobalService
 
-Small framework-independent helpers. Registered as `globalService`. Directives use some of them; they are available to your code too.
+The two small DOM and timing helpers that the built-in directives need. Registered as `globalService`.
 
-| Method | Purpose |
-| --- | --- |
-| `getParameterByName(name, url?)` | Value of a URL parameter, in three steps: (1) the query string of the **current page**; (2) `?name=` / `&name=` in `url` (default: the current URL), matched case-insensitively; (3) the friendly form `/name/value/` in the **current page's** path (the value is lower-cased). `url` is used only by step 2. Returns `null` when nothing is found. |
-| `parseJson(text)` | `JSON.parse` that returns `undefined` instead of throwing. |
-| `parseJsonItems(items)` | Goes through objects and arrays and turns strings that contain JSON into values. **Modifies objects in place.** |
-| `parseInlineOptions(text)` | Reads an AngularJS-style options text: `"{a:1, b:'x, y', c:{d:true}}"` gives an object. |
-| `clone(obj)` | Deep clone (`structuredClone`, or JSON when it is not available). |
-| `formatFileSize(bytes, decimals = 2)` | `1536` gives `'1.5 KB'`. `0` or empty gives `'0 B'`. |
-| `getFileNameFromUrl(path, { withExtension })` | File name of a path or URL, query and hash removed, URL-decoded. |
-| `getFileExtension(path)` | Lower-case extension without the dot, or `''`. |
-| `isElementVisible(el)` | `true` when the element is visible (uses `checkVisibility` when the browser has it). |
-| `nextMicroTask(fn)` | Runs `fn` in the next microtask. |
-| `nextMacroTask(fn)` | Runs `fn` in the next macrotask. |
-| `nextAnimationFrame(fn, doubleFrame = false)` | Runs `fn` on the next animation frame (two frames with `true`); falls back to a timer. |
-| `nextIdle(fn, options)` | Runs `fn` when the browser is idle (`requestIdleCallback`, or a timer). |
+The core deliberately knows nothing about your application (URLs, file names, JSON formats ...), so this service is tiny. Put your own helpers in a subclass (see below).
+
+| Method | Purpose | Used by |
+| --- | --- | --- |
+| `isElementVisible(el)` | `true` when the element is visible (uses `checkVisibility` when the browser has it, otherwise walks up the parents checking `display`, `visibility` and `opacity`). `false` for anything that is not an `Element`. | [nt-show](../directives/nt-show.md), [nt-hide](../directives/nt-hide.md) |
+| `nextAnimationFrame(fn, doubleFrame = false)` | Runs `fn` on the next animation frame (two frames with `true`, for "after the paint" work); falls back to a timer (about 16 ms) when `requestAnimationFrame` does not exist. | [nt-disabled](../directives/nt-disabled.md), [nt-maxlength](../directives/nt-maxlength.md) |
+
+## Adding your own helpers
+
+Extend the class and register it under the same name. The directives only call the two methods above, so they keep working, and the rest of your application can call yours:
 
 ```js
-const gs = app._services.globalService
-gs.formatFileSize(1536)                       // '1.5 KB'
-gs.getFileNameFromUrl('/files/report.pdf?v=2') // 'report.pdf'
-gs.getFileExtension('/files/Report.PDF')      // 'pdf'
+import { createApp, GlobalService } from 'nitro-framework'
+
+class MyGlobalService extends GlobalService {
+    formatFileSize(bytes) {
+        return bytes < 1024 ? bytes + ' B' : (bytes / 1024).toFixed(1) + ' KB'
+    }
+}
+
+const app = createApp().service('globalService', MyGlobalService)
 ```
+
+Anything that asks for `globalService` (in `$inject`, or by parameter name) now receives your class.
+
+## Rules for AI assistants
+
+- Do not say that `globalService` has `parseJson`, `clone`, `getParameterByName`, `formatFileSize`, `nextMicroTask` or similar methods. They existed in `0.1.0` and were removed in `0.2.0` (see the [changelog](../../CHANGELOG.md)); they belong to the application.
+- If a user needs such a helper, show the subclass above.
 
 ## Related
 
-[App API](../reference/app-api.md)
+[Extending](../guides/extending.md), [App API](../reference/app-api.md)

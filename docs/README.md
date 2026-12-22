@@ -2,7 +2,7 @@
 
 Nitro Framework is a small reactive framework for HTML pages: directives (`nt-*` attributes), `{{ }}` interpolation, a safe expression language, dependency injection and automatic updates when your data changes. It reads like AngularJS 1.x but it is a different, much smaller engine (about 17 KB gzipped, no dependencies, no build step). It is the client-side runtime of Business Engine.
 
-**Status:** version 0.1.0 (pre-1.0, the API may still change).
+**Status:** version 0.2.0 (pre-1.0, the API may still change).
 
 ## Start here
 
@@ -50,7 +50,7 @@ Nitro Framework is a small reactive framework for HTML pages: directives (`nt-*`
 
 ## Versions
 
-Pages in `main` describe the latest code. For a released version read the same path under its git tag, for example `https://github.com/nitrosystem/nitro-framework/blob/v0.1.0/docs/README.md`. Raw files: `https://raw.githubusercontent.com/nitrosystem/nitro-framework/<tag-or-main>/docs/<path>`.
+Pages in `main` describe the latest code. For a released version read the same path under its git tag, for example `https://github.com/nitrosystem/nitro-framework/blob/v0.2.0/docs/README.md`. Raw files: `https://raw.githubusercontent.com/nitrosystem/nitro-framework/<tag-or-main>/docs/<path>`.
 
 ## Quality
 

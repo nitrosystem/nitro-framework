@@ -1,6 +1,6 @@
 {
   "name": "nitro-framework",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Reactive bindings, directives, dependency injection and expressions. ES2020, zero dependencies, no build step needed.",
   "repository": "https://github.com/nitrosystem/nitro-framework",
   "docs": {
@@ -9,7 +9,7 @@
     "llms": "https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/llms.txt",
     "llmsFull": "https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/llms-full.txt",
     "rawBase": "https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/",
-    "note": "For a released version replace 'main' in rawBase with the tag, e.g. v0.1.0."
+    "note": "For a released version replace 'main' in rawBase with the tag, e.g. v0.2.0."
   },
   "usage": {
     "module": "import { createApp } from 'nitro-framework'; const app = createApp(); app.mount('#app', scope)",
@@ -302,8 +302,7 @@
       "priority": 0,
       "terminal": false,
       "requires": [
-        "expressionService",
-        "globalService"
+        "expressionService"
       ],
       "options": [],
       "notes": [],
@@ -380,7 +379,7 @@
     {
       "name": "globalService",
       "class": "GlobalService",
-      "summary": "Small helpers (JSON, URLs, file names, timing).",
+      "summary": "The two DOM/timing helpers the built-in directives use (isElementVisible, nextAnimationFrame); extend it for application helpers.",
       "doc": "docs/services/global-service.md"
     },
     {

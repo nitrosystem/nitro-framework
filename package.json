@@ -1,6 +1,6 @@
 {
   "name": "nitro-framework",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "AngularJS-like, but light and modern: reactive bindings, directives, DI and expressions. ~16 KB gzipped, zero dependencies, no build step needed.",
   "type": "module",
   "main": "./src/index.js",

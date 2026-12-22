@@ -46,7 +46,7 @@ Read the AI guide first, then the page of the directive or concept in question. 
 - [NitroApp API](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/reference/app-api.md): all app and context methods
 - [ExpressionService](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/services/expression-service.md): evaluate expressions, registries
 - [DateService](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/services/date-service.md): dates, tokens, calendars
-- [GlobalService](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/services/global-service.md): helpers
+- [GlobalService](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/services/global-service.md): the two DOM helpers of the directives, how to extend it
 - [HtmlSanitizer](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/services/html-sanitizer-service.md): allowlists, replacing it
 
 ## Guides

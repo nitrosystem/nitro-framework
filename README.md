@@ -1,10 +1,14 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/assets/logo.svg" alt="Nitro Framework" width="320">
+</p>
+
 # nitro-framework
 
 A small reactive framework for HTML pages: **directives** (`nt-*` attributes), **`{{ }}`** interpolation, a safe **expression language**, **dependency injection** and automatic updates when your data changes. AngularJS-like in feel, light and modern in implementation: about 17 KB gzipped, ES2020, zero dependencies, no build step needed.
 
 It is the client-side runtime of Business Engine, and a general-purpose framework on its own.
 
-> Version 0.1.0, pre-1.0: the API may still change.
+> Version 0.2.0, pre-1.0: the API may still change.
 
 ```html
 <div id="app">

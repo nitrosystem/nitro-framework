@@ -56,4 +56,4 @@ The classic-script global exposes the same names as the module: `createApp`, `Ni
 
 ## Versions
 
-The package follows semantic versioning. Every release is a git tag (`v0.1.0`), so the documentation of a version can be read at `https://github.com/nitrosystem/nitro-framework/tree/v0.1.0/docs`. See [CHANGELOG](../../CHANGELOG.md).
+The package follows semantic versioning. Every release is a git tag (`v0.2.0`), so the documentation of a version can be read at `https://github.com/nitrosystem/nitro-framework/tree/v0.2.0/docs`. See [CHANGELOG](../../CHANGELOG.md).

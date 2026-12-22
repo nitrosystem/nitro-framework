@@ -44,17 +44,6 @@ class ES {
         )
     }
 }
-class GS {
-    parseInlineOptions(t) {
-        if (!t) return {}
-        const o = {}
-        t.split(';').forEach((p) => {
-            const [k, v] = p.split(':')
-            if (k) o[k.trim()] = v.trim()
-        })
-        return o
-    }
-}
 const root = new NitroApp()
 root.service('globalService', RealGS)
 root.service('expressionService', RealES)

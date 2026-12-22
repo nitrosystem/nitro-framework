@@ -4,6 +4,21 @@ All notable changes to this project are written here. The format follows [Keep a
 
 ## [Unreleased]
 
+## [0.2.0]
+
+### Removed (BREAKING)
+
+- `GlobalService` keeps only the two methods the built-in directives use: `isElementVisible` and `nextAnimationFrame`. These methods were removed because they are application helpers, not core: `getParameterByName`, `parseJson`, `parseJsonItems`, `parseInlineOptions`, `clone`, `formatFileSize`, `getFileNameFromUrl`, `getFileExtension`, `nextMicroTask`, `nextMacroTask`, `nextIdle`. Migration: extend the class and register it as `globalService` (see `docs/services/global-service.md`).
+- `nt-readonly` no longer asks for `globalService` (it never used it).
+
+### Added
+
+- Logo (`assets/logo.svg`, `assets/logo-mark.svg`).
+
+### Changed
+
+- The minified bundle is about 1.5 KB (gzip) smaller.
+
 ## [0.1.0]
 
 First public version.

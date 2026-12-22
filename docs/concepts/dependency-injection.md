@@ -26,7 +26,7 @@ function BindFoo(app, expressionService) { /* ... */ }
 BindFoo.$inject = ['app', 'expressionService']
 ```
 
-Every built-in directive and service declares `$inject`, and the distributed bundles keep identifiers unminified for the same reason. **Your own** classes need `$inject` if your build renames identifiers. Write it **after** the class (`X.$inject = [...]`), not as a `static` field: the source is kept at ES2020.
+Every built-in directive and service declares `$inject`, and the distributed bundles keep identifiers unminified for the same reason. **Your own** classes need `$inject` if your build renames identifiers. Write it **after** the class (`X.$inject = [...]`, works in every browser) or inside the class as `static $inject = [...]` (needs static class fields, ES2022; the framework's own source avoids it only to stay at ES2020).
 
 ## Locals
 
