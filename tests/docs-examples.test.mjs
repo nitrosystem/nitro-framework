@@ -77,7 +77,7 @@ const normalize = (html) =>
 let exampleCount = 0
 for (const file of files) {
     const rel = relative(root, file).replace(/\\/g, '/')
-    const examples = readExamples(readFileSync(file, 'utf8'))
+    const examples = readExamples(readFileSync(file, 'utf8').replace(/\r\n/g, '\n'))
 
     for (let n = 0; n < examples.length; n++) {
         const ex = examples[n]
@@ -133,7 +133,7 @@ const slug = (heading) =>
 
 const anchorsOf = (file) => {
     const set = new Set()
-    for (const line of readFileSync(file, 'utf8').split('\n')) {
+    for (const line of readFileSync(file, 'utf8').replace(/\r\n/g, '\n').split('\n')) {
         const h = /^#{1,6}\s+(.*)$/.exec(line)
         if (h) set.add(slug(h[1].replace(/\s+$/, '')))
     }
@@ -142,7 +142,9 @@ const anchorsOf = (file) => {
 
 for (const file of files) {
     const rel = relative(root, file).replace(/\\/g, '/')
-    const text = readFileSync(file, 'utf8').replace(/```[\s\S]*?```/g, '')
+    const text = readFileSync(file, 'utf8')
+        .replace(/\r\n/g, '\n')
+        .replace(/```[\s\S]*?```/g, '')
     const bad = []
 
     for (const m of text.matchAll(/\]\(([^)\s]+)\)/g)) {
