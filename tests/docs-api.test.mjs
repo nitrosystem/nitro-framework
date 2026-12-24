@@ -429,6 +429,7 @@ const mountHtml = (a, html, scope) => {
 {
     const a = api.createApp()
     for (const [name, start] of [
+        ['image', 'function BindImage'],
         ['badge', 'function BindBadge'],
         ['toggle', 'function BindToggle'],
         ['repeat', 'function BindRepeat'],
@@ -449,6 +450,33 @@ const mountHtml = (a, html, scope) => {
         'D4 app-badge: 9+, then 3, then hidden at 0',
         t1.join() === '9+,false' && t2.join() === '3,false' && span.hidden === true,
         [t1, t2, span.hidden].join(' | '),
+    )
+
+    // image: nt-image-like directive from the docs
+    const imgHtml = (opts) => `<img app-image="doctor.photo"${opts === null ? '' : ' image-options="' + opts + '"'}>`
+    const sd = { doctor: { photo: 'xxx.jpg' } }
+    const srcOf = (opts, scope = { doctor: { photo: 'xxx.jpg' } }) =>
+        mountHtml(a, imgHtml(opts), scope).host.firstChild.getAttribute('src')
+    ok(
+        'D3a thumbnail true gives the thumbnail address',
+        srcOf('{thumbnail:true,w:50,h:50}') === '/thumbnail?file=xxx.jpg&w=50&h=50',
+        srcOf('{thumbnail:true,w:50,h:50}'),
+    )
+    ok(
+        'D3b thumbnail false, null, missing or broken gives the plain file',
+        srcOf('{thumbnail:false,w:50}') === 'xxx.jpg' &&
+            srcOf('{thumbnail:null}') === 'xxx.jpg' &&
+            srcOf(null) === 'xxx.jpg' &&
+            srcOf('{oops') === 'xxx.jpg',
+    )
+    ok('D3c no file removes src', srcOf('{thumbnail:true,w:50,h:50}', { doctor: {} }) === null)
+    const imgMount = mountHtml(a, imgHtml('{thumbnail:true,w:50,h:50}'), sd)
+    const imgEl = imgMount.host.firstChild
+    sd.doctor.photo = 'b/c.png'
+    ok(
+        'D3d the address follows the data (and the element is the same one)',
+        imgEl.getAttribute('src') === '/thumbnail?file=b%2Fc.png&w=50&h=50' && imgMount.host.firstChild === imgEl,
+        imgEl.getAttribute('src'),
     )
 
     const st = { menu: { open: false } }

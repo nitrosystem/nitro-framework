@@ -78,6 +78,13 @@ BindTitle.$inject = ['app', 'expressionService']
 app.directive('nt-title', BindTitle)
 ```
 
+Details that are easy to get wrong ([more](guides/writing-directives.md)):
+
+- `attrs` holds every attribute by its name **as written, lower case, dashes kept**: `attrs['image-options']`, `attrs.max`. A `data-` prefix is removed. Values are strings.
+- Option text like `image-options="{thumbnail:true,w:50}"` is **not an expression** (no object literals): you receive a string and parse it yourself (see [Example 4](guides/writing-directives.md#example-4-option-text-and-changing-the-element-itself)). Separate attributes (`thumbnail="true" w="50"`) need no parsing.
+- Change the element you are given (`element.setAttribute('src', url)`); do not replace it. Removing or replacing it yourself does **not** release its watches (they live until the context is destroyed).
+- `{{ }}` in your own option attributes is rendered before `compile` runs.
+
 `priority` (higher first) and `terminal: true` (the directive compiles the element and its children itself) are optional. A directive has **no destroy hook**: use a component for `window` listeners and timers.
 
 ## Write a component (complete recipe: [Writing components](guides/writing-components.md))

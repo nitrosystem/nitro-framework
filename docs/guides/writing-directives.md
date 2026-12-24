@@ -23,7 +23,7 @@ app.directive('app-something', BindSomething)
 | Part | Meaning |
 | --- | --- |
 | Factory parameters | Injected **by name** ([Dependency injection](../concepts/dependency-injection.md)). `app` is the app (context) that is compiling; the rest are services. Declare `$inject`. |
-| `attrs` | An object of all attributes of the element, by name (`attrs['app-something']`, `attrs.max`). A `data-` prefix is removed from the names. |
+| `attrs` | An object of all attributes of the element, by name **exactly as written in lower case, dashes kept**: `attrs['app-something']`, `attrs['image-options']`, `attrs.max`. A `data-` prefix is removed (`data-max` is read as `max`). Values are plain strings. |
 | `element` | The DOM element. |
 | `scope` | The data object visible to this element (inside `nt-for` it is the row scope). |
 | `controller` | The object given to `mount(..., { controller })`, passed on to children you compile. Rarely used. |
@@ -181,9 +181,61 @@ app.directive('app-repeat', BindRepeat)
 
 With `{ n: 2 }` the page has `<i>0</i><i>1</i>`; after `scope.n = 3`, three items. Watches made inside the rows (the `{{ index }}`) are released by `dispose`, so nothing piles up. Study `nt-for` (`src/directives/structure/nt-for.directive.js`) for the keyed version.
 
+## Example 4: option text and changing the element itself
+
+`app-image="doctor.photo" image-options="{thumbnail:true,w:50,h:50}"` sets `src` of an `<img>`: the plain file name, or a thumbnail address when `thumbnail` is true.
+
+Two things to know:
+
+- **Text such as `{thumbnail:true,w:50,h:50}` is not an expression.** Expressions have no object literals, so the framework hands it to you as a plain string (`attrs['image-options']`) and you parse it. Separate attributes (`thumbnail="true" w="50" h="50"`) are simpler and need no parsing; use them when you can.
+- **Change the element you are given** (`element.setAttribute('src', ...)`). Do not replace it with another element: the framework already holds this one, and a replaced element keeps its watches until the context is destroyed.
+
+```js
+function BindImage(app, expressionService) {
+    // keys without quotes are allowed: {thumbnail:true,w:50}. Strings need double quotes.
+    const parseOptions = (text) => {
+        if (!text) return {}
+        try {
+            return JSON.parse(text.replace(/([{,]\s*)([A-Za-z_$][\w$]*)\s*:/g, '$1"$2":'))
+        } catch (error) {
+            return {}
+        }
+    }
+
+    return {
+        compile(attrs, element, scope) {
+            if (element.__app_image_processed) return
+            element.__app_image_processed = true
+
+            const expr = attrs['app-image']
+            const options = parseOptions(attrs['image-options'])
+
+            const render = () => {
+                const file = expressionService.evaluateExpression(expr, scope)
+                if (!file) element.removeAttribute('src')
+                else if (options.thumbnail) {
+                    element.setAttribute('src', `/thumbnail?file=${encodeURIComponent(file)}&w=${options.w}&h=${options.h}`)
+                } else element.setAttribute('src', file)
+            }
+
+            render()
+            ;(expressionService.extractPropertyPaths(expr) ?? []).forEach((path) => app.watch(path, scope, render))
+        },
+    }
+}
+BindImage.$inject = ['app', 'expressionService']
+app.directive('app-image', BindImage)
+```
+
+```html
+<img app-image="doctor.photo" image-options="{thumbnail:true,w:50,h:50}">
+```
+
+With `doctor.photo = 'xxx.jpg'` the result is `<img src="/thumbnail?file=xxx.jpg&w=50&h=50">`. With `thumbnail` false, `null` or missing it is `<img src="xxx.jpg">`; with no file the `src` attribute is removed. The address follows the data when `doctor.photo` changes. Note: `encodeURIComponent` encodes `/` in a path (`/a/b.jpg` becomes `%2Fa%2Fb.jpg`), which a server decodes again.
+
 ## Cleaning up
 
-- **Watches** (`app.watch`, `{{ }}`, `watchTemplate`) are released automatically when the context is destroyed. Inside content you create and remove yourself, use `app.createScopeLife(childScope)` and call the returned function.
+- **Watches** (`app.watch`, `{{ }}`, `watchTemplate`) are released when the context is destroyed (or when the scope life you created is disposed). **Removing or replacing the element yourself does not release them.** Inside content you create and remove yourself, use `app.createScopeLife(childScope)` and call the returned function.
 - **DOM listeners on the element itself** go away with the element. You do not remove them.
 - A directive has **no destroy hook**. If it must release something outside its element (a `window`/`document` listener, a timer, an observer), do that work in a component instead, in `$onDestroy` ([Writing components](writing-components.md)).
 
