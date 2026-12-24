@@ -41,6 +41,8 @@ Services are built immediately, in the order you register them. Other services a
 
 ## A directive
 
+A short example follows. For everything a directive can do (options, writing values, content creation, cleanup) see [Writing directives](writing-directives.md).
+
 A directive is a **factory function**: it receives its dependencies and returns an object with `compile`.
 
 ```js
@@ -81,7 +83,7 @@ The contract:
 
 ## A controller or component
 
-See [Components](../concepts/components.md).
+See [Components](../concepts/components.md) and the recipe [Writing components](writing-components.md).
 
 ## A plugin
 

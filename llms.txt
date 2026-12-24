@@ -7,6 +7,7 @@ Read the cheat sheet first (small), then the AI guide, then the page of the dire
 ## Start
 
 - [Cheat sheet](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/cheatsheet.md): every directive, the rules and one full example in one small page (read this first)
+- [Cheat sheet: services and app API](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/cheatsheet-api.md): expressionService, dateService, app.watch/updateModel/..., directive and component skeletons (small)
 - [AI guide](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/ai-guide.md): rules for answering users correctly, what does not exist
 - [Documentation index](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/README.md): map of all pages
 - [Getting started](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/getting-started.md): install and the smallest page
@@ -53,6 +54,8 @@ Read the cheat sheet first (small), then the AI guide, then the page of the dire
 ## Guides
 
 - [Extending](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/guides/extending.md): functions, filters, services, directives, plugins
+- [Writing directives](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/guides/writing-directives.md): complete recipe with tested examples (options, writing values, creating content, cleanup)
+- [Writing components](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/guides/writing-components.md): complete recipe (services inside a component, cleanup, children, callbacks)
 - [Security](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/guides/security.md): expressions, sanitizing, trusted content
 - [Compatibility](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/guides/compatibility.md): browsers, legacy pages
 - [Coming from AngularJS](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/guides/from-angularjs.md): what maps and what does not

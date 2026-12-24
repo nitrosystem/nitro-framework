@@ -7,6 +7,7 @@
     "index": "https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/README.md",
     "aiGuide": "https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/ai-guide.md",
     "cheatsheet": "https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/cheatsheet.md",
+    "cheatsheetApi": "https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/cheatsheet-api.md",
     "llms": "https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/llms.txt",
     "llmsFull": "https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/llms-full.txt",
     "rawBase": "https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/",
@@ -375,25 +376,113 @@
       "name": "expressionService",
       "class": "ExpressionService",
       "summary": "Parses and evaluates expressions; owns the filters and functions registries.",
-      "doc": "docs/services/expression-service.md"
+      "doc": "docs/services/expression-service.md",
+      "methods": [
+        {
+          "name": "evaluateExpression",
+          "signature": "evaluateExpression(expr, data)",
+          "summary": "Value of an expression text with filters applied; a falsy expr is returned as it is; whitespace-only gives undefined; failure gives undefined."
+        },
+        {
+          "name": "evaluateCondition",
+          "signature": "evaluateCondition(expr, data)",
+          "summary": "true/false; empty, missing or failing expressions give false."
+        },
+        {
+          "name": "extractPropertyPaths",
+          "signature": "extractPropertyPaths(expr)",
+          "summary": "Data paths read by an expression (for app.watch); a one-time ::expr gives []."
+        },
+        {
+          "name": "isOneTime",
+          "signature": "isOneTime(expr)",
+          "summary": "true when the text starts with '::'."
+        }
+      ],
+      "fields": [
+        "filters",
+        "functions",
+        "allowLegacyKeywords",
+        "throwOnError",
+        "cacheSize"
+      ]
     },
     {
       "name": "globalService",
       "class": "GlobalService",
       "summary": "The two DOM/timing helpers the built-in directives use (isElementVisible, nextAnimationFrame); extend it for application helpers.",
-      "doc": "docs/services/global-service.md"
+      "doc": "docs/services/global-service.md",
+      "methods": [
+        {
+          "name": "isElementVisible",
+          "signature": "isElementVisible(el)",
+          "summary": "True when the element is visible."
+        },
+        {
+          "name": "nextAnimationFrame",
+          "signature": "nextAnimationFrame(fn, doubleFrame = false)",
+          "summary": "Runs fn on the next animation frame (timer fallback)."
+        }
+      ],
+      "fields": []
     },
     {
       "name": "dateService",
       "class": "DateService",
       "summary": "Date parsing and formatting, calendars, relative time; registers the expression function date().",
-      "doc": "docs/services/date-service.md"
+      "doc": "docs/services/date-service.md",
+      "methods": [
+        {
+          "name": "parse",
+          "signature": "parse(value, calendarName?)",
+          "summary": "Date or null."
+        },
+        {
+          "name": "format",
+          "signature": "format(value, format?, { calendar, locale, digits }?)",
+          "summary": "Formatted text; invalid input gives ''."
+        },
+        {
+          "name": "relative",
+          "signature": "relative(value, options?)",
+          "summary": "'5 minutes ago' style text."
+        },
+        {
+          "name": "registerCalendar",
+          "signature": "registerCalendar(name, calendar)",
+          "summary": "Adds a calendar ({ fromDate, monthName, toDate?, defaults? })."
+        },
+        {
+          "name": "hasCalendar",
+          "signature": "hasCalendar(name)",
+          "summary": "True when registered."
+        },
+        {
+          "name": "getCalendar",
+          "signature": "getCalendar(name)",
+          "summary": "The calendar object; throws for an unknown name."
+        }
+      ],
+      "fields": []
     },
     {
       "name": "htmlSanitizer",
       "class": "HtmlSanitizer",
       "summary": "Allowlist HTML cleaner used by nt-html; replaceable.",
-      "doc": "docs/services/html-sanitizer-service.md"
+      "doc": "docs/services/html-sanitizer-service.md",
+      "methods": [
+        {
+          "name": "sanitize",
+          "signature": "sanitize(html)",
+          "summary": "DocumentFragment that contains only allowlisted tags and attributes."
+        }
+      ],
+      "fields": [
+        "allowedTags",
+        "allowedAttributes",
+        "urlSchemes",
+        "dropWithContent"
+      ]
     }
   ],
   "functions": [
@@ -601,5 +690,10 @@
     "(key, value) in object in nt-for",
     "built-in filters",
     "a Persian/Jalali calendar in the core"
-  ]
+  ],
+  "guides": {
+    "writingDirectives": "docs/guides/writing-directives.md",
+    "writingComponents": "docs/guides/writing-components.md",
+    "extending": "docs/guides/extending.md"
+  }
 }

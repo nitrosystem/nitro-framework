@@ -11,7 +11,7 @@ Every page of `docs/` follows, in the order of llms.txt, each introduced by its 
 
 # Nitro Framework cheat sheet
 
-One small page with everything needed to write correct Nitro Framework code. For details of one directive open `docs/directives/<name>.md` (links at the end).
+One small page with everything needed to write correct Nitro Framework code. To write your own directive, component or service (expressionService, app API) read [cheatsheet-api.md](cheatsheet-api.md) next. For details of one directive open `docs/directives/<name>.md` (links at the end).
 
 Nitro Framework is a reactive framework for HTML: `nt-*` attributes, `{{ }}` interpolation, a safe expression language. It looks like AngularJS 1.x but is **not** AngularJS.
 
@@ -143,10 +143,116 @@ Every class or function that the framework builds with injection and has paramet
 
 Base URL: `https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/`
 
+- `docs/cheatsheet-api.md`: services and the `app` API for people who write directives or components (small).
 - `llms.txt`: index of every page. `llms-full.txt`: all pages in one file (large).
 - `docs/ai-guide.md`, `docs/reference/expressions.md`, `docs/concepts/reactivity.md`, `docs/guides/extending.md`, `docs/guides/from-angularjs.md`.
 - One page per directive: `docs/directives/nt-text.md`, `nt-html.md`, `nt-compile.md`, `nt-date.md`, `nt-link.md`, `nt-class.md`, `nt-style.md`, `nt-show.md`, `nt-hide.md`, `nt-if.md`, `nt-for.md`, `nt-model.md`, `nt-disabled.md`, `nt-readonly.md`, `nt-maxlength.md`, `nt-click.md`, `nt-change.md`.
 - Machine-readable reference: `docs/api.json`.
+
+
+<!-- ===== file: docs/cheatsheet-api.md ===== -->
+
+# Cheat sheet: services and the `app` API
+
+For people (and AI assistants) who write directives, components or services. One small page; each section links to the full page. For the directives themselves see [cheatsheet.md](cheatsheet.md).
+
+Services are asked for **by parameter name** (and `$inject`): `app`, `expressionService`, `dateService`, `globalService`, `htmlSanitizer`.
+
+```js
+function BindTitle(app, expressionService) { /* ... */ }
+BindTitle.$inject = ['app', 'expressionService'] // required when a bundler renames identifiers
+```
+
+## expressionService ([page](services/expression-service.md))
+
+| Method | Does |
+| --- | --- |
+| `evaluateExpression(expr, data)` | Value of an expression text against `data`, with filters applied. A falsy `expr` (`''`, `null`) is returned as it is; whitespace-only gives `undefined`; a failure logs a warning once and gives `undefined`. |
+| `evaluateCondition(expr, data)` | `true`/`false`. Empty or missing `expr` and errors give `false`. |
+| `extractPropertyPaths(expr)` | The data paths the expression reads: `'user.name + sfx'` gives `['user.name', 'sfx']`. `'::x'` gives `[]`. |
+| `isOneTime(expr)` | `true` for `'::...'`. |
+| `functions`, `filters` | Registries: `es.functions.double = (n) => n * 2`, `es.filters.upper = (value, args) => ...` (same as `app.function` / `app.filter`). |
+
+The standard idiom (evaluate, and re-evaluate when the data changes):
+
+```js
+const render = () => { target.textContent = expressionService.evaluateExpression(expr, scope) }
+render()
+expressionService.extractPropertyPaths(expr).forEach((path) => app.watch(path, scope, render))
+```
+
+## app / context ([page](reference/app-api.md))
+
+| Method | Does |
+| --- | --- |
+| `watch(path, scope, cb)` | `cb(newValue, oldValue)` when the value at **path** (not an expression) changes. Not called at once. Returns a function that stops it. |
+| `notify(path, scope)` | Calls the listeners of `path` even if the value did not change (after an in-place change). |
+| `updateModel(path, value, scope)` | Writes by path and notifies. Does nothing if a part of the path is missing. |
+| `resolvePropReference(path, scope)` | `{ parent, key }` of a path; no `parent` when it cannot be resolved. |
+| `interpolate(text, scope)` | Final text of a template with `{{ }}`. |
+| `watchTemplate(text, scope, render)` | Calls `render(finalText)` when a path used in the text changes. Returns nothing. |
+| `bindAttributes(el, scope)` | Binds the `{{ }}` of the element's attributes. |
+| `detectElements(el, scope, controller, isRoot, skip)` | Compiles an element and its children. Use `isRoot = false` for content you create. |
+| `createScopeLife(scope)` | Returns `dispose` for everything watched with `scope` or a child of it. Nested lives are disposed with their parent. |
+| `mount(target, scope)` | Scans an element (selector or node), returns a context. |
+| `spawn(def, locals)` / `create(def, locals)` | A controller in its own context / a controller only. |
+| `on(name, cb)` / `broadcast(name, ...args)` / `clearListeners(name?)` | Events inside one context. `on` returns an unsubscribe function. |
+| `destroy()` | Releases every watch and child context of this context; runs `$onDestroy`. |
+
+Registering: `service(name, Class)`, `directive(name, factory)`, `filter(name, fn)`, `function(name, fn)`, `controller(name, Class)`, `use(plugin, options)`.
+
+## Other services
+
+- **dateService** ([page](services/date-service.md)): `format(value, format?, { calendar, locale, digits })`, `relative(value, options?)`, `parse(value, calendar?)`, `registerCalendar(name, calendar)`. Also available inside expressions as `date(value, format, calendar, locale)`.
+- **globalService** ([page](services/global-service.md)): `isElementVisible(el)`, `nextAnimationFrame(fn, doubleFrame?)` only.
+- **htmlSanitizer** ([page](services/html-sanitizer-service.md)): `sanitize(html)` returns a safe `DocumentFragment`; lists `allowedTags`, `allowedAttributes`, `urlSchemes`, `dropWithContent`.
+
+## Write a directive (complete recipe: [Writing directives](guides/writing-directives.md))
+
+```js
+function BindTitle(app, expressionService) {
+    return {
+        compile(attrs, element, scope) {
+            if (element.__title_processed) return // never compile the same element twice
+            element.__title_processed = true
+
+            const expr = attrs['nt-title']
+            const render = () => {
+                const value = expressionService.evaluateExpression(expr, scope)
+                element.setAttribute('title', value ?? '')
+            }
+
+            render()
+            ;(expressionService.extractPropertyPaths(expr) ?? []).forEach((path) => app.watch(path, scope, render))
+        },
+    }
+}
+BindTitle.$inject = ['app', 'expressionService']
+
+app.directive('nt-title', BindTitle)
+```
+
+`priority` (higher first) and `terminal: true` (the directive compiles the element and its children itself) are optional. A directive has **no destroy hook**: use a component for `window` listeners and timers.
+
+## Write a component (complete recipe: [Writing components](guides/writing-components.md))
+
+```js
+class Greeting {
+    constructor(app, expressionService, element) {
+        this.app = app // the component's own context: watches made with it die with the component
+    }
+    $onInit() {} // `bindings` are already on `this`
+    $onDestroy() {} // release timers and window listeners here
+}
+Greeting.$inject = ['app', 'expressionService', 'element']
+
+const view = app.spawn({ controller: Greeting, bindings: ['name'] }, { element, name: 'Ana' })
+view.destroy()
+```
+
+## Not available
+
+`$scope`, `$apply`, `$watch`, `$http`, `$q`, `.component()`, `templateUrl`, `$ctrl`, a directive `link` function, a destroy hook for directives, built-in filters.
 
 
 <!-- ===== file: docs/ai-guide.md ===== -->
@@ -162,6 +268,7 @@ A small client-side framework: you write HTML with `nt-*` attributes and `{{ }}`
 ## How to find the truth
 
 0. Start with the [cheat sheet](cheatsheet.md): one small page with every directive, the rules and a full example.
+   To help someone write a directive, component or service, also read the [services and app API cheat sheet](cheatsheet-api.md), then [Writing directives](guides/writing-directives.md) or [Writing components](guides/writing-components.md).
 1. Read [`llms.txt`](../llms.txt) for the list of pages, or [`llms-full.txt`](../llms-full.txt) for all of them in one file.
 2. Use [`api.json`](api.json) for exact names: the directives, their options, the services, the functions, the `NitroApp` methods and the list `doesNotExist`.
 3. Open the page of a directive before you show its syntax: `docs/directives/<name>.md`.
@@ -262,7 +369,7 @@ Nitro Framework is a small reactive framework for HTML pages: directives (`nt-*`
 | Look up a directive | [Directives](directives/README.md) |
 | Know what an expression can contain | [Expressions](reference/expressions.md) |
 | Understand updates and what is detected | [Reactivity](concepts/reactivity.md) |
-| Add your own directive, filter or service | [Extending](guides/extending.md) |
+| Add your own directive, filter or service | [Extending](guides/extending.md), [Writing directives](guides/writing-directives.md), [Writing components](guides/writing-components.md) |
 | Convert AngularJS code | [Coming from AngularJS](guides/from-angularjs.md) |
 | Answer users as an AI assistant | [AI guide](ai-guide.md) |
 
@@ -284,6 +391,8 @@ Nitro Framework is a small reactive framework for HTML pages: directives (`nt-*`
 ## Guides
 
 - [Extending the framework](guides/extending.md)
+- [Writing directives](guides/writing-directives.md)
+- [Writing components](guides/writing-components.md)
 - [Security](guides/security.md)
 - [Compatibility](guides/compatibility.md)
 - [Coming from AngularJS](guides/from-angularjs.md)
@@ -293,6 +402,7 @@ Nitro Framework is a small reactive framework for HTML pages: directives (`nt-*`
 
 | File | Purpose |
 | --- | --- |
+| [`cheatsheet-api.md`](cheatsheet-api.md) | **Second small page** (about 6 KB): services (`expressionService`, `dateService`, ...), the `app` API, and directive and component skeletons. |
 | [`cheatsheet.md`](cheatsheet.md) | **One small page** (about 6 KB): all directives, the rules and a complete example. Give this to an AI first. |
 | [`llms.txt`](../llms.txt) | Index of every page with a one-line description and its raw URL. Read this first. |
 | [`llms-full.txt`](../llms-full.txt) | All documentation in one file (generated). |
@@ -2080,6 +2190,17 @@ app.filter('upper', (value, args) => String(value).toUpperCase() + (args[0] ?? '
 | `broadcast(name, ...args)` | Calls the listeners of this context. A throwing listener is logged. |
 | `clearListeners(name?)` | Removes the listeners of one event, or all of them. |
 
+## Exact behavior (for directive and component authors)
+
+- **`watch(path, scope, cb)`** takes a property **path**, not an expression (`'a + 1'` never fires). `cb(newValue, oldValue)` is called only when the value **changes**, never at registration. It also fires when a part of the path is replaced (`scope.user = {...}` fires a watch on `user.name`) and when a path that did not exist appears. For an array it fires on `push`, `splice`, ... and on replacing the array.
+- **`notify(path, scope)`** calls the listeners even if the value is the same (use it after an in-place change the framework cannot see, such as `items[0] = x`).
+- **`updateModel(path, value, scope)`** assigns by path; the listeners of that path run. If a part of the path is missing it does nothing (it does not create objects).
+- **`resolvePropReference(path, scope)`** returns `{ parent, key }`; when the path cannot be resolved there is no `parent`.
+- **`watchTemplate(text, scope, render)`** returns nothing: its listeners are released with the scope's life or the context.
+- **`createScopeLife(scope)`** marks `scope`; every `watch`/`{{ }}` made with `scope` or a child scope (`Object.create(scope)`) is released when you call the returned function. A life created inside another life is released with its parent. Watches made with a scope that has no life are released when the context is destroyed.
+- **`detectElements(element, scope, controller, isRoot, skipSelfDirection)`**: `isRoot` defaults to `true`; pass `false` for content you create (an element with `nt-controller` is skipped when `isRoot` is `false`). `skipSelfDirection` is the name of one attribute to ignore on that element (used by terminal directives that re-compile their own element).
+- A directive has **no destroy hook**; use a component's `$onDestroy` for anything outside the element.
+
 ## Reaching a registered service
 
 There is no public getter. Inside a service, directive or controller, ask for it by name (dependency injection). From outside, the registry is `app._services.<name>`, for example `app._services.dateService`.
@@ -2115,7 +2236,7 @@ Parses and evaluates [expressions](../reference/expressions.md). Registered as `
 
 | Method | Returns |
 | --- | --- |
-| `evaluateExpression(expr, data)` | The value of the expression (filters applied). A non-string `expr` is returned as it is; an empty text gives `undefined`. |
+| `evaluateExpression(expr, data)` | The value of the expression (filters applied). A non-string or empty `expr` is returned as it is (`''`, `null`, `5`); a whitespace-only text gives `undefined`; a failure gives `undefined` (see Behavior). |
 | `evaluateCondition(expr, data)` | `true`/`false`. An empty or missing `expr` gives `false`; an error gives `false`. |
 | `extractPropertyPaths(expr)` | The property paths the expression reads (`'a + b.c'` gives `['a', 'b.c']`), without function names, filter names, constants or string contents. Used to decide what to listen to. A one-time `::expr` gives `[]`. |
 | `isOneTime(expr)` | `true` when the text starts with `::`. |
@@ -2126,6 +2247,25 @@ es.evaluateExpression("qty * price", { qty: 2, price: 5 }) // 10
 es.evaluateCondition('age >= 18 && !banned', { age: 20 })    // true
 es.extractPropertyPaths('user.name + suffix')                // ['user.name', 'suffix']
 ```
+
+## Using it in your own directive or component
+
+Evaluate an expression text, and run again when the data it reads changes (this is what every built-in directive does):
+
+```js
+const render = () => {
+    target.textContent = expressionService.evaluateExpression(expr, scope)
+}
+render()
+;(expressionService.extractPropertyPaths(expr) ?? []).forEach((path) => app.watch(path, scope, render))
+```
+
+- Ask for it by name: `constructor(app, expressionService)` plus `Class.$inject = ['app', 'expressionService']`.
+- `app.watch` takes a **path**. `extractPropertyPaths` turns an expression such as `a + b.c` into the paths `['a', 'b.c']`, so you can watch each of them.
+- `evaluateCondition` is for yes/no values (`'age < 18'`); an empty or missing text and any error give `false`.
+- A one-time expression (`'::x'`) has no paths, so nothing is watched.
+
+Complete examples: [Writing directives](../guides/writing-directives.md), [Writing components](../guides/writing-components.md).
 
 ## Registries
 
@@ -2347,6 +2487,8 @@ Services are built immediately, in the order you register them. Other services a
 
 ## A directive
 
+A short example follows. For everything a directive can do (options, writing values, content creation, cleanup) see [Writing directives](writing-directives.md).
+
 A directive is a **factory function**: it receives its dependencies and returns an object with `compile`.
 
 ```js
@@ -2387,7 +2529,7 @@ The contract:
 
 ## A controller or component
 
-See [Components](../concepts/components.md).
+See [Components](../concepts/components.md) and the recipe [Writing components](writing-components.md).
 
 ## A plugin
 
@@ -2418,6 +2560,348 @@ See [DateService](../services/date-service.md) for the shape of a calendar.
 
 - Show the real registration API above. Do not invent `app.component()`, `app.filter` chains with `$filter`, `module.directive` or `link` functions.
 - A directive's `compile` function is also its "link": there is no separate link phase.
+
+
+<!-- ===== file: docs/guides/writing-directives.md ===== -->
+
+# Writing directives
+
+A directive is a function that returns an object. The framework calls `compile` once for every element that has the directive's attribute. Everything the built-in `nt-*` directives do is available to yours.
+
+For the short version see [Extending](extending.md). This page is the complete recipe.
+
+## The contract
+
+```js
+function BindSomething(app, expressionService) {
+    return {
+        priority: 0,     // optional: higher runs first (nt-if is 90, nt-for is 100, everything else 0)
+        terminal: false, // optional: true = this directive compiles the element and its children itself
+        compile(attrs, element, scope, controller) {
+            // runs once per element
+        },
+    }
+}
+BindSomething.$inject = ['app', 'expressionService']
+app.directive('app-something', BindSomething)
+```
+
+| Part | Meaning |
+| --- | --- |
+| Factory parameters | Injected **by name** ([Dependency injection](../concepts/dependency-injection.md)). `app` is the app (context) that is compiling; the rest are services. Declare `$inject`. |
+| `attrs` | An object of all attributes of the element, by name (`attrs['app-something']`, `attrs.max`). A `data-` prefix is removed from the names. |
+| `element` | The DOM element. |
+| `scope` | The data object visible to this element (inside `nt-for` it is the row scope). |
+| `controller` | The object given to `mount(..., { controller })`, passed on to children you compile. Rarely used. |
+| Return value | A non-terminal `compile` that returns `false` stops the processing of this element (its other directives and its children are skipped). |
+
+What the framework does around `compile`:
+
+- Directives of one element run in priority order. A **terminal** directive stops the scan of that element: the other directives on it and its children are **not** processed unless you do it yourself with `app.detectElements` (see example 4).
+- Before a non-terminal `compile`, the `{{ }}` in the element's attributes is already bound, so `attrs` holds the rendered values.
+- Guard against compiling the same element twice with a private flag: `if (element.__app_x_processed) return`.
+
+## What you can use
+
+| Need | Use |
+| --- | --- |
+| Evaluate an expression | `expressionService.evaluateExpression(expr, scope)` (a value) or `evaluateCondition(expr, scope)` (true/false) |
+| Re-run when data changes | `expressionService.extractPropertyPaths(expr)`, then `app.watch(path, scope, render)` for each path |
+| Skip listening for `::expr` | `extractPropertyPaths('::expr')` returns `[]`, so nothing is watched |
+| Write a value | `app.updateModel(path, value, scope)` (listeners are notified) |
+| Find the owner of a path | `app.resolvePropReference(path, scope)` returns `{ parent, key }` |
+| Text with `{{ }}` | `app.interpolate(template, scope)`; `app.watchTemplate(template, scope, render)` |
+| Create content (children) | `Object.create(scope)` for a child scope, `app.bindAttributes(el, childScope)` and `app.detectElements(el, childScope, controller, false)` |
+| Release what you created | `app.createScopeLife(childScope)` returns a `dispose` function |
+| Talk to other parts | `app.on(name, cb)` and `app.broadcast(name, ...args)` |
+| Dates, sanitizing, visibility | `dateService`, `htmlSanitizer`, `globalService` (ask for them in `$inject`) |
+
+Rules for scopes you create: a row or child scope is `Object.create(scope)`. Put your own variables on it with `Object.defineProperty(rowScope, 'index', { value, writable: true, enumerable: true, configurable: true })`, **not** with a plain assignment (`rowScope.index = 0`): if the parent already made `index` reactive, a plain assignment would hit the parent's setter and overwrite the parent's value.
+
+## Example 1: read an expression and watch it
+
+`app-badge="count" max="9"` shows the count, `9+` above the limit, and hides itself at zero. `max` and `listen` are option attributes.
+
+```js
+function BindBadge(app, expressionService) {
+    return {
+        compile(attrs, element, scope) {
+            if (element.__app_badge_processed) return
+            element.__app_badge_processed = true
+
+            const expr = attrs['app-badge']
+            const max = Number(attrs.max) || 99
+
+            const render = () => {
+                const count = Number(expressionService.evaluateExpression(expr, scope)) || 0
+                element.textContent = count > max ? max + '+' : String(count)
+                element.hidden = count === 0
+            }
+
+            render()
+            if (attrs.listen !== 'false')
+                (expressionService.extractPropertyPaths(expr) ?? []).forEach((path) => app.watch(path, scope, render))
+        },
+    }
+}
+BindBadge.$inject = ['app', 'expressionService']
+app.directive('app-badge', BindBadge)
+```
+
+```html
+<span app-badge="unread" max="9"></span>
+```
+
+With `{ unread: 12 }` the span shows `9+`; after `scope.unread = 0` it is hidden.
+
+## Example 2: write a value from an event
+
+`app-toggle="menu.open"` flips a boolean when the element is clicked. It writes with `updateModel`, so everything that listens (`nt-show`, `{{ }}`) updates.
+
+```js
+function BindToggle(app) {
+    return {
+        compile(attrs, element, scope) {
+            if (element.__app_toggle_processed) return
+            element.__app_toggle_processed = true
+
+            const path = attrs['app-toggle']
+            element.addEventListener('click', () => {
+                const { parent, key } = app.resolvePropReference(path, scope)
+                if (!parent) return // the path cannot be resolved (a part of it is missing)
+                app.updateModel(path, !parent[key], scope)
+            })
+        },
+    }
+}
+BindToggle.$inject = ['app']
+app.directive('app-toggle', BindToggle)
+```
+
+```html
+<button app-toggle="menu.open">Menu</button>
+<nav nt-show="menu.open">...</nav>
+```
+
+## Example 3: a terminal directive that creates content
+
+`app-repeat="n"` repeats its element `n` times. It is `terminal`, so it builds the copies and compiles them itself, and it frees the old copies on every change.
+
+```js
+function BindRepeat(app, expressionService) {
+    const own = (target, key, value) =>
+        Object.defineProperty(target, key, { value, writable: true, enumerable: true, configurable: true })
+
+    return {
+        priority: 100,
+        terminal: true,
+        compile(attrs, element, scope, controller) {
+            if (element.__app_repeat_processed) return
+            element.__app_repeat_processed = true
+
+            const expr = attrs['app-repeat']
+            const parent = element.parentElement
+            const placeholder = document.createComment('app-repeat: ' + expr)
+            parent.insertBefore(placeholder, element)
+            parent.removeChild(element)
+
+            let rows = []
+            const render = () => {
+                for (const row of rows) {
+                    row.dispose() // removes every watch made inside the row
+                    row.node.remove()
+                }
+                rows = []
+
+                const count = Number(expressionService.evaluateExpression(expr, scope)) || 0
+                let last = placeholder
+                for (let index = 0; index < count; index++) {
+                    const clone = element.cloneNode(true)
+                    clone.removeAttribute('app-repeat')
+
+                    const rowScope = Object.create(scope)
+                    own(rowScope, 'index', index)
+                    const dispose = app.createScopeLife(rowScope)
+
+                    parent.insertBefore(clone, last.nextSibling)
+                    app.bindAttributes(clone, rowScope)
+                    app.detectElements(clone, rowScope, controller, false)
+
+                    rows.push({ node: clone, dispose })
+                    last = clone
+                }
+            }
+
+            render()
+            ;(expressionService.extractPropertyPaths(expr) ?? []).forEach((path) => app.watch(path, scope, render))
+        },
+    }
+}
+BindRepeat.$inject = ['app', 'expressionService']
+app.directive('app-repeat', BindRepeat)
+```
+
+```html
+<i app-repeat="n">{{ index }}</i>
+```
+
+With `{ n: 2 }` the page has `<i>0</i><i>1</i>`; after `scope.n = 3`, three items. Watches made inside the rows (the `{{ index }}`) are released by `dispose`, so nothing piles up. Study `nt-for` (`src/directives/structure/nt-for.directive.js`) for the keyed version.
+
+## Cleaning up
+
+- **Watches** (`app.watch`, `{{ }}`, `watchTemplate`) are released automatically when the context is destroyed. Inside content you create and remove yourself, use `app.createScopeLife(childScope)` and call the returned function.
+- **DOM listeners on the element itself** go away with the element. You do not remove them.
+- A directive has **no destroy hook**. If it must release something outside its element (a `window`/`document` listener, a timer, an observer), do that work in a component instead, in `$onDestroy` ([Writing components](writing-components.md)).
+
+## Rules for AI assistants
+
+- Show `compile(attrs, element, scope, controller)`; there is no separate `link` function, no `restrict`, no `scope: {}` option, no `template`.
+- Always include the guard flag and `$inject`.
+- Use the services through `$inject`; do not tell users to `import` services or to reach into `app._services`.
+
+
+<!-- ===== file: docs/guides/writing-components.md ===== -->
+
+# Writing components
+
+A component is a **controller class with its own context**: one instance per use, destroyed together with its parent ([Components](../concepts/components.md) explains the mechanism). This page is the recipe: how to build one, use the services, and clean up.
+
+## The shape
+
+```js
+class MyController {
+    constructor(app, expressionService, element) {}  // injected by name: services, `app`, and anything in `locals`
+    $onInit() {}                                      // optional: `bindings` are already copied onto `this`
+    $onDestroy() {}                                   // optional: release what is not a Nitro watch
+}
+MyController.$inject = ['app', 'expressionService', 'element']
+
+const view = app.spawn({ controller: MyController, bindings: ['rules'] }, { element, rules })
+// view.controller is the instance; view.destroy() releases everything
+```
+
+- **`app` inside the constructor is the component's own context.** Watches made with it (`this.app.watch(...)`) are released by `view.destroy()`.
+- `bindings` is an array of names copied **once** from `locals` onto the instance before `$onInit` (a missing name throws). It is not a live link: share an object (or pass a function) to stay in sync.
+- Everything in `locals` can also be injected into the constructor by name (`element` above).
+
+## Example 1: use the ExpressionService inside a component
+
+A component that shows the messages of rules whose condition is true. Each rule is an expression text, so the component evaluates it with `expressionService` and re-evaluates it when the data it reads changes.
+
+```js
+class RuleListController {
+    constructor(app, expressionService, element) {
+        this.app = app
+        this.expressionService = expressionService
+        this.element = element
+        this.render = this.render.bind(this)
+    }
+
+    $onInit() {
+        this.render()
+        for (const rule of this.rules)
+            for (const path of this.expressionService.extractPropertyPaths(rule.when))
+                this.app.watch(path, this.data, this.render) // released by view.destroy()
+    }
+
+    render() {
+        const failed = this.rules.filter((rule) => this.expressionService.evaluateCondition(rule.when, this.data))
+
+        this.element.innerHTML = ''
+        for (const rule of failed) {
+            const item = document.createElement('li')
+            item.textContent = rule.message
+            this.element.appendChild(item)
+        }
+    }
+}
+RuleListController.$inject = ['app', 'expressionService', 'element']
+
+const data = { age: 15, name: '' }
+const rules = [
+    { when: 'age < 18', message: 'Must be an adult' },
+    { when: '!name', message: 'Name is required' },
+]
+
+const view = app.spawn({ controller: RuleListController, bindings: ['rules', 'data'] }, { element: list, rules, data })
+
+data.age = 20 // the list now shows only "Name is required"
+view.destroy() // stops listening; the list is left as it is
+```
+
+## Example 2: release what is not a Nitro watch
+
+Timers, `window`/`document` listeners and observers are **not** released by the framework. Release them in `$onDestroy`:
+
+```js
+class SizeController {
+    constructor(element) {
+        this.element = element
+        this.onResize = this.onResize.bind(this)
+    }
+    $onInit() {
+        window.addEventListener('resize', this.onResize)
+        this.onResize()
+    }
+    onResize() {
+        this.width = this.element.clientWidth
+    }
+    $onDestroy() {
+        window.removeEventListener('resize', this.onResize)
+    }
+}
+SizeController.$inject = ['element']
+```
+
+## Example 3: children and callbacks
+
+A component can spawn children from its own context; destroying the parent destroys them first. To send something **up**, pass a function in `locals` and list it in `bindings`:
+
+```js
+class ParentController {
+    constructor(app) {
+        this.app = app
+    }
+    $onInit() {
+        this.picked = null
+        this.child = this.app.spawn({ controller: ChildController, bindings: ['onPick'] }, { onPick: (value) => (this.picked = value) })
+    }
+}
+ParentController.$inject = ['app']
+
+class ChildController {
+    pick(value) {
+        this.onPick(value)
+    }
+}
+```
+
+## Using a component with the DOM
+
+Mount the controller on an element, with the controller as the scope, so `nt-*` directives in its markup can read its properties and call its methods:
+
+```js
+const view = app.spawn(CounterController, { element })
+view.mount(element, view.controller)
+```
+
+`nt-click`/`nt-change` call a method with `this` set to the object that owns it, so bind the methods you use from the template: `this.inc = this.inc.bind(this)` in the constructor ([`this` in handlers](../concepts/components.md#this-in-handlers)).
+
+## Events inside a context
+
+```js
+const off = this.app.on('saved', (id) => {})   // listeners belong to the component's context
+this.app.broadcast('saved', 7)
+```
+
+They are removed with the context.
+
+## Rules for AI assistants
+
+- Use `app.spawn`, `bindings` (an array of names), `$onInit` and `$onDestroy`. Do not describe `.component()`, `templateUrl`, `$ctrl`, `require`, `transclude`, `$onChanges` or two-way bindings: none exist.
+- The constructor's `app` is the component's own context; use it for `watch`, `on` and `broadcast`.
+- Always add `$inject` to a class that takes parameters.
+- To use an expression text from data, use `expressionService.evaluateExpression` / `evaluateCondition` ([ExpressionService](../services/expression-service.md)).
 
 
 <!-- ===== file: docs/guides/security.md ===== -->

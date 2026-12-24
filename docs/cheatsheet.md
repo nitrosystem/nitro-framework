@@ -1,6 +1,6 @@
 # Nitro Framework cheat sheet
 
-One small page with everything needed to write correct Nitro Framework code. For details of one directive open `docs/directives/<name>.md` (links at the end).
+One small page with everything needed to write correct Nitro Framework code. To write your own directive, component or service (expressionService, app API) read [cheatsheet-api.md](cheatsheet-api.md) next. For details of one directive open `docs/directives/<name>.md` (links at the end).
 
 Nitro Framework is a reactive framework for HTML: `nt-*` attributes, `{{ }}` interpolation, a safe expression language. It looks like AngularJS 1.x but is **not** AngularJS.
 
@@ -132,6 +132,7 @@ Every class or function that the framework builds with injection and has paramet
 
 Base URL: `https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/`
 
+- `docs/cheatsheet-api.md`: services and the `app` API for people who write directives or components (small).
 - `llms.txt`: index of every page. `llms-full.txt`: all pages in one file (large).
 - `docs/ai-guide.md`, `docs/reference/expressions.md`, `docs/concepts/reactivity.md`, `docs/guides/extending.md`, `docs/guides/from-angularjs.md`.
 - One page per directive: `docs/directives/nt-text.md`, `nt-html.md`, `nt-compile.md`, `nt-date.md`, `nt-link.md`, `nt-class.md`, `nt-style.md`, `nt-show.md`, `nt-hide.md`, `nt-if.md`, `nt-for.md`, `nt-model.md`, `nt-disabled.md`, `nt-readonly.md`, `nt-maxlength.md`, `nt-click.md`, `nt-change.md`.

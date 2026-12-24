@@ -10,6 +10,7 @@ All notable changes to this project are written here. The format follows [Keep a
 
 ### Added
 
+- `docs/cheatsheet-api.md` (services and `app` API in one small page), `docs/guides/writing-directives.md` and `docs/guides/writing-components.md` (complete recipes with tested examples). `docs/api.json` now lists the methods and fields of every service.
 - `docs/cheatsheet.md`: one small page (about 6 KB) with every directive, the rules and a complete example, for AI tools that truncate long files. It is the first page of `llms.txt` and `llms-full.txt`.
 
 ## [0.2.0]

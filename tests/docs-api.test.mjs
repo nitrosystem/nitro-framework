@@ -279,5 +279,282 @@ ok(
     )
 }
 
+// ---- services in api.json ----
+for (const sv of spec.services) {
+    const inst = app._services[sv.name]
+    const methods = Object.getOwnPropertyNames(inst.constructor.prototype).filter(
+        (n) => n !== 'constructor' && n.charAt(0) !== '_',
+    )
+    ok(
+        `S1 ${sv.name}: methods in api.json match the class`,
+        same(
+            sv.methods.map((m) => m.name),
+            methods,
+        ),
+        diff(
+            sv.methods.map((m) => m.name),
+            methods,
+        ),
+    )
+    const fields = Object.keys(inst).filter((k) => k.charAt(0) !== '_')
+    ok(`S2 ${sv.name}: fields in api.json match the instance`, same(sv.fields, fields), diff(sv.fields, fields))
+}
+
+// ---- exact behaviour written in app-api.md / cheatsheet-api.md ----
+{
+    const a = api.createApp()
+    const es2 = a._services.expressionService
+    const s = { a: 1, o: { b: 2 }, list: [1], v: 0 }
+
+    const calls = []
+    const stop = a.watch('a', s, (n, o) => calls.push([n, o]))
+    ok('B1 watch is not called at registration', calls.length === 0)
+    s.a = 2
+    s.a = 2
+    ok('B2 watch is called only when the value changes', JSON.stringify(calls) === '[[2,1]]', JSON.stringify(calls))
+    a.notify('a', s)
+    ok(
+        'B3 notify calls the listeners even if the value is the same',
+        calls.length === 2 && calls[1][0] === 2 && calls[1][1] === 2,
+        JSON.stringify(calls),
+    )
+    stop()
+    s.a = 3
+    ok('B4 the function returned by watch stops it', calls.length === 2 && a.getWatchCount() === 0)
+
+    const byExpr = []
+    a.watch('a + 1', s, (n) => byExpr.push(n))
+    s.a = 10
+    ok('B5 watch takes a path, an expression never fires', byExpr.length === 0)
+
+    const nested = []
+    a.watch('o.b', s, (n, o) => nested.push([n, o]))
+    s.o.b = 5
+    s.o = { b: 6 }
+    ok('B6 a watch on o.b fires when o is replaced', JSON.stringify(nested) === '[[5,2],[6,5]]', JSON.stringify(nested))
+
+    const late = []
+    a.watch('x.y.z', s, (n) => late.push(n))
+    s.x = { y: { z: 1 } }
+    ok('B7 a path that did not exist fires when it appears', JSON.stringify(late) === '[1]', JSON.stringify(late))
+
+    const arr = []
+    a.watch('list', s, (n) => arr.push(n.length))
+    s.list.push(2)
+    s.list = [9, 9, 9]
+    ok(
+        'B8 an array watch fires for push and for replacing the array',
+        JSON.stringify(arr) === '[2,3]',
+        JSON.stringify(arr),
+    )
+
+    const seen = []
+    a.watch('m', s, (n) => seen.push(n))
+    s.m = 1
+    a.updateModel('m', 2, s)
+    ok('B9 updateModel notifies the listeners', JSON.stringify(seen) === '[1,2]' && s.m === 2)
+    a.updateModel('nope.deep', 1, s)
+    ok('B10 updateModel does nothing when a part of the path is missing', !('nope' in s))
+
+    const ref = a.resolvePropReference('o.b', s)
+    const miss = a.resolvePropReference('q.w', s)
+    ok(
+        'B11 resolvePropReference gives { parent, key } or no parent',
+        ref.key === 'b' && ref.parent === s.o && !miss.parent,
+    )
+
+    const root = { v: 1 }
+    const life = a.createScopeLife(root)
+    const child = Object.create(root)
+    const hits = []
+    a.watch('v', child, (n) => hits.push(n))
+    root.v = 2
+    life()
+    root.v = 3
+    ok(
+        'B12 a scope life releases the watches of its child scopes',
+        JSON.stringify(hits) === '[2]',
+        JSON.stringify(hits),
+    )
+
+    ok('B13 watchTemplate returns nothing', a.watchTemplate('v={{ a }}', s, () => {}) === undefined)
+
+    ok(
+        'B14 evaluateExpression: falsy input is returned as it is, whitespace-only gives undefined',
+        es2.evaluateExpression('', {}) === '' &&
+            es2.evaluateExpression(null, {}) === null &&
+            es2.evaluateExpression('  ', {}) === undefined,
+    )
+    ok(
+        'B15 evaluateCondition: empty, missing and failing give false',
+        es2.evaluateCondition('', {}) === false &&
+            es2.evaluateCondition(null, {}) === false &&
+            es2.evaluateCondition('a.b.c', {}) === false &&
+            es2.evaluateCondition('x', { x: 'yes' }) === true,
+    )
+    ok(
+        'B16 extractPropertyPaths: one-time gives [] and functions are not paths',
+        JSON.stringify(es2.extractPropertyPaths('::a')) === '[]' &&
+            JSON.stringify(es2.extractPropertyPaths("fn(a, b.c) + 'x' | f:1")) === '["a","b.c"]',
+    )
+}
+
+// ---- the directive and component recipes are real code ----
+const jsBlock = (file, start) => {
+    const m = new RegExp('```js\\n(' + start + '[\\s\\S]*?)\\n```').exec(read(file))
+    return m && m[1]
+}
+const mountHtml = (a, html, scope) => {
+    const host = document.createElement('div')
+    host.innerHTML = html
+    document.body.appendChild(host)
+    return { host, view: a.mount(host, scope) }
+}
+{
+    const code = jsBlock(
+        'docs/cheatsheet-api.md',
+        'function BindTitle\\(app, expressionService\\) \\{\\n    return \\{',
+    )
+    ok('D1 the directive skeleton is in cheatsheet-api.md', !!code)
+    if (code) {
+        const a = api.createApp()
+        new Function('app', code)(a)
+        const scope = { user: { name: 'Ana' } }
+        const { host } = mountHtml(a, '<span nt-title="user.name">x</span>', scope)
+        const first = host.firstChild.getAttribute('title')
+        scope.user.name = 'Bo'
+        ok('D2 the skeleton works and reacts', first === 'Ana' && host.firstChild.getAttribute('title') === 'Bo')
+    }
+}
+{
+    const a = api.createApp()
+    for (const [name, start] of [
+        ['badge', 'function BindBadge'],
+        ['toggle', 'function BindToggle'],
+        ['repeat', 'function BindRepeat'],
+    ]) {
+        const code = jsBlock('docs/guides/writing-directives.md', start)
+        ok(`D3 writing-directives.md has the ${name} example`, !!code)
+        if (code) new Function('app', 'document', code)(a, document)
+    }
+
+    const sb = { unread: 12 }
+    const b = mountHtml(a, '<span app-badge="unread" max="9"></span>', sb)
+    const span = b.host.firstChild
+    const t1 = [span.textContent, span.hidden]
+    sb.unread = 3
+    const t2 = [span.textContent, span.hidden]
+    sb.unread = 0
+    ok(
+        'D4 app-badge: 9+, then 3, then hidden at 0',
+        t1.join() === '9+,false' && t2.join() === '3,false' && span.hidden === true,
+        [t1, t2, span.hidden].join(' | '),
+    )
+
+    const st = { menu: { open: false } }
+    const t = mountHtml(a, '<button app-toggle="menu.open">m</button><p nt-show="menu.open">menu</p>', st)
+    const p = t.host.querySelector('p')
+    const before = p.style.display
+    t.host.querySelector('button').click()
+    ok(
+        'D5 app-toggle flips the value and the page follows',
+        before === 'none' && st.menu.open === true && p.style.display === '',
+        before + ' / ' + p.style.display,
+    )
+    t.host.querySelector('button').click()
+    ok('D6 app-toggle flips it back', st.menu.open === false && p.style.display === 'none')
+
+    const sr = { n: 2 }
+    const r = mountHtml(a, '<i app-repeat="n">{{ index }}</i>', sr)
+    const text = () =>
+        Array.from(r.host.querySelectorAll('i'))
+            .map((i) => i.textContent)
+            .join('')
+    const r1 = text()
+    sr.n = 3
+    const r2 = text()
+    sr.n = 1
+    const r3 = text()
+    const fresh = mountHtml(a, '<i app-repeat="n">{{ index }}</i>', { n: 1 })
+    ok('D7 app-repeat builds, grows and shrinks', r1 === '01' && r2 === '012' && r3 === '0', [r1, r2, r3].join(' | '))
+    ok(
+        'D8 app-repeat releases the watches of removed rows (no leak)',
+        r.view.getWatchCount() === fresh.view.getWatchCount(),
+        r.view.getWatchCount() + ' vs ' + fresh.view.getWatchCount(),
+    )
+    r.view.destroy()
+    sr.n = 5
+    ok('D9 after destroy nothing changes', text() === '0' && r.view.getWatchCount() === 0)
+}
+{
+    const a = api.createApp()
+    const code = jsBlock('docs/guides/writing-components.md', 'class RuleListController')
+    ok('K1 writing-components.md has the rule list example', !!code)
+    if (code) {
+        const [pre, post] = code.split('\ndata.age = 20')
+        const list = document.createElement('ul')
+        const { view, data } = new Function('app', 'document', 'list', pre + '\nreturn { view, data }')(
+            a,
+            document,
+            list,
+        )
+        const items = () =>
+            Array.from(list.children)
+                .map((li) => li.textContent)
+                .join('|')
+        const k1 = items()
+        data.age = 20
+        const k2 = items()
+        data.name = 'x'
+        const k3 = items()
+        ok(
+            'K2 the component evaluates rule expressions and follows the data',
+            k1 === 'Must be an adult|Name is required' && k2 === 'Name is required' && k3 === '',
+            [k1, k2, k3].join(' || '),
+        )
+        ok('K3 the example ends with view.destroy()', /view\.destroy\(\)/.test(post))
+        view.destroy()
+        data.age = 5
+        ok('K4 after destroy it no longer listens', items() === '' && view.getWatchCount() === 0)
+    }
+}
+{
+    const code = jsBlock('docs/guides/writing-components.md', 'class SizeController')
+    ok('K5 writing-components.md has the resize example', !!code)
+    if (code) {
+        const added = []
+        const removed = []
+        const fakeWindow = {
+            addEventListener: (t, f) => added.push([t, f]),
+            removeEventListener: (t, f) => removed.push([t, f]),
+        }
+        const Size = new Function('window', code + '\nreturn SizeController')(fakeWindow)
+        const view = api.createApp().spawn(Size, { element: document.createElement('div') })
+        view.destroy()
+        ok(
+            'K6 $onDestroy removes the window listener it added',
+            added.length === 1 && removed.length === 1 && added[0][0] === 'resize' && added[0][1] === removed[0][1],
+        )
+    }
+}
+{
+    const code = jsBlock('docs/guides/writing-components.md', 'class ParentController')
+    ok('K7 writing-components.md has the parent/child example', !!code)
+    if (code) {
+        const { ParentController, ChildController } = new Function(
+            code + '\nreturn { ParentController, ChildController }',
+        )()
+        const a = api.createApp()
+        const pv = a.spawn(ParentController)
+        pv.controller.child.controller.pick(5)
+        const child = pv.controller.child
+        pv.destroy()
+        ok(
+            'K8 a callback in locals reaches the parent and destroying the parent destroys the child',
+            pv.controller.picked === 5 && child._destroyed === true,
+        )
+    }
+}
+
 console.log(`\n${pass} passed, ${fail} failed`)
 process.exit(fail ? 1 : 0)

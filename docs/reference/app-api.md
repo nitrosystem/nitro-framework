@@ -53,6 +53,17 @@
 | `broadcast(name, ...args)` | Calls the listeners of this context. A throwing listener is logged. |
 | `clearListeners(name?)` | Removes the listeners of one event, or all of them. |
 
+## Exact behavior (for directive and component authors)
+
+- **`watch(path, scope, cb)`** takes a property **path**, not an expression (`'a + 1'` never fires). `cb(newValue, oldValue)` is called only when the value **changes**, never at registration. It also fires when a part of the path is replaced (`scope.user = {...}` fires a watch on `user.name`) and when a path that did not exist appears. For an array it fires on `push`, `splice`, ... and on replacing the array.
+- **`notify(path, scope)`** calls the listeners even if the value is the same (use it after an in-place change the framework cannot see, such as `items[0] = x`).
+- **`updateModel(path, value, scope)`** assigns by path; the listeners of that path run. If a part of the path is missing it does nothing (it does not create objects).
+- **`resolvePropReference(path, scope)`** returns `{ parent, key }`; when the path cannot be resolved there is no `parent`.
+- **`watchTemplate(text, scope, render)`** returns nothing: its listeners are released with the scope's life or the context.
+- **`createScopeLife(scope)`** marks `scope`; every `watch`/`{{ }}` made with `scope` or a child scope (`Object.create(scope)`) is released when you call the returned function. A life created inside another life is released with its parent. Watches made with a scope that has no life are released when the context is destroyed.
+- **`detectElements(element, scope, controller, isRoot, skipSelfDirection)`**: `isRoot` defaults to `true`; pass `false` for content you create (an element with `nt-controller` is skipped when `isRoot` is `false`). `skipSelfDirection` is the name of one attribute to ignore on that element (used by terminal directives that re-compile their own element).
+- A directive has **no destroy hook**; use a component's `$onDestroy` for anything outside the element.
+
 ## Reaching a registered service
 
 There is no public getter. Inside a service, directive or controller, ask for it by name (dependency injection). From outside, the registry is `app._services.<name>`, for example `app._services.dateService`.

@@ -12,7 +12,7 @@ Nitro Framework is a small reactive framework for HTML pages: directives (`nt-*`
 | Look up a directive | [Directives](directives/README.md) |
 | Know what an expression can contain | [Expressions](reference/expressions.md) |
 | Understand updates and what is detected | [Reactivity](concepts/reactivity.md) |
-| Add your own directive, filter or service | [Extending](guides/extending.md) |
+| Add your own directive, filter or service | [Extending](guides/extending.md), [Writing directives](guides/writing-directives.md), [Writing components](guides/writing-components.md) |
 | Convert AngularJS code | [Coming from AngularJS](guides/from-angularjs.md) |
 | Answer users as an AI assistant | [AI guide](ai-guide.md) |
 
@@ -34,6 +34,8 @@ Nitro Framework is a small reactive framework for HTML pages: directives (`nt-*`
 ## Guides
 
 - [Extending the framework](guides/extending.md)
+- [Writing directives](guides/writing-directives.md)
+- [Writing components](guides/writing-components.md)
 - [Security](guides/security.md)
 - [Compatibility](guides/compatibility.md)
 - [Coming from AngularJS](guides/from-angularjs.md)
@@ -43,6 +45,7 @@ Nitro Framework is a small reactive framework for HTML pages: directives (`nt-*`
 
 | File | Purpose |
 | --- | --- |
+| [`cheatsheet-api.md`](cheatsheet-api.md) | **Second small page** (about 6 KB): services (`expressionService`, `dateService`, ...), the `app` API, and directive and component skeletons. |
 | [`cheatsheet.md`](cheatsheet.md) | **One small page** (about 6 KB): all directives, the rules and a complete example. Give this to an AI first. |
 | [`llms.txt`](../llms.txt) | Index of every page with a one-line description and its raw URL. Read this first. |
 | [`llms-full.txt`](../llms-full.txt) | All documentation in one file (generated). |
