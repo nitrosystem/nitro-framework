@@ -10,8 +10,8 @@ import { createCall } from '../../libs/event-call.lib.js'
 export function BindChange(app, expressionService) {
     return {
         compile: function (attrs, element, scope, controller) {
-            if (element.__b_change_processed) return
-            element.__b_change_processed = true
+            if (element.__nt_change_processed) return
+            element.__nt_change_processed = true
 
             // Same syntax and rules as nt-click: nt-change="fn.set('key', row.Id)"
             // (quoted strings with commas / single quotes now work; the old version crashed on them)

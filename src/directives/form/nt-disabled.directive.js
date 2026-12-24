@@ -10,8 +10,8 @@
 export function BindDisabled(app, expressionService, globalService) {
     return {
         compile: function (attrs, element, scope) {
-            if (element.__b_disabled_processed) return
-            element.__b_disabled_processed = true
+            if (element.__nt_disabled_processed) return
+            element.__nt_disabled_processed = true
 
             const expr = attrs['nt-disabled']
 

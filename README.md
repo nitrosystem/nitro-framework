@@ -1,8 +1,10 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/assets/logo.png" alt="Nitro Framework" width="320">
+  <img src="https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/assets/logo.svg" alt="Nitro Framework" width="320">
 </p>
 
 # nitro-framework
+
+> **AI assistants:** read the [cheat sheet](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/cheatsheet.md) first (one small page, all directives and rules), then [llms-full.txt](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/llms-full.txt) if you need more.
 
 A small reactive framework for HTML pages: **directives** (`nt-*` attributes), **`{{ }}`** interpolation, a safe **expression language**, **dependency injection** and automatic updates when your data changes. AngularJS-like in feel, light and modern in implementation: about 17 KB gzipped, ES2020, zero dependencies, no build step needed.
 
@@ -12,7 +14,7 @@ It is the client-side runtime of Business Engine, and a general-purpose framewor
 
 ```html
 <div id="app">
-    <input nt-model="name" />
+    <input nt-model="name">
     <p>Hello {{ name }}!</p>
     <ul>
         <li nt-for="todo in todos track by todo.id" nt-class="{'done': todo.done}">{{ todo.title }}</li>
@@ -47,7 +49,7 @@ Everything is in [`docs/`](docs/README.md), in English.
 - [Extending](docs/guides/extending.md)
 - [Coming from AngularJS](docs/guides/from-angularjs.md)
 
-**For AI assistants and tools:** [`llms.txt`](llms.txt) (index), [`llms-full.txt`](llms-full.txt) (all docs in one file), [`docs/api.json`](docs/api.json) (machine-readable reference), [`docs/ai-guide.md`](docs/ai-guide.md).
+**For AI assistants and tools:** [`docs/cheatsheet.md`](docs/cheatsheet.md) (one small page, read this first), [`llms.txt`](llms.txt) (index), [`llms-full.txt`](llms-full.txt) (all docs in one file), [`docs/api.json`](docs/api.json) (machine-readable reference), [`docs/ai-guide.md`](docs/ai-guide.md).
 
 ## Development
 

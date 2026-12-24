@@ -8,8 +8,8 @@
 export function BindReadonly(app, expressionService) {
     return {
         compile: function (attrs, element, scope) {
-            if (element.__b_readonly_processed) return
-            element.__b_readonly_processed = true
+            if (element.__nt_readonly_processed) return
+            element.__nt_readonly_processed = true
 
             const expr = attrs['nt-readonly']
 

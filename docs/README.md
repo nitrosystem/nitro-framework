@@ -43,6 +43,7 @@ Nitro Framework is a small reactive framework for HTML pages: directives (`nt-*`
 
 | File | Purpose |
 | --- | --- |
+| [`cheatsheet.md`](cheatsheet.md) | **One small page** (about 6 KB): all directives, the rules and a complete example. Give this to an AI first. |
 | [`llms.txt`](../llms.txt) | Index of every page with a one-line description and its raw URL. Read this first. |
 | [`llms-full.txt`](../llms-full.txt) | All documentation in one file (generated). |
 | [`api.json`](api.json) | Machine-readable list of directives, options, services, functions, app methods and what does **not** exist. Checked against the code by the tests. |

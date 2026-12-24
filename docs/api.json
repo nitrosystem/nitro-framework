@@ -6,6 +6,7 @@
   "docs": {
     "index": "https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/README.md",
     "aiGuide": "https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/ai-guide.md",
+    "cheatsheet": "https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/cheatsheet.md",
     "llms": "https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/llms.txt",
     "llmsFull": "https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/llms-full.txt",
     "rawBase": "https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/",

@@ -274,12 +274,12 @@ export class NitroApp {
         const once = element.hasAttribute('nt-once')
 
         Array.from(element.childNodes).forEach((node) => {
-            if (node.nodeType !== 3 /* TEXT_NODE */ || node.__b_tpl !== undefined) return
+            if (node.nodeType !== 3 /* TEXT_NODE */ || node.__nt_tpl !== undefined) return
 
             const template = node.nodeValue
             if (template.indexOf('{{') < 0) return // fast path: no interpolation
 
-            node.__b_tpl = template // also prevents binding the same node twice
+            node.__nt_tpl = template // also prevents binding the same node twice
 
             const render = () => {
                 const text = this.interpolate(template, scope)
@@ -302,10 +302,10 @@ export class NitroApp {
 
             const name = attr.name
             const template = attr.value
-            const bound = element.__b_attrs || (element.__b_attrs = {})
+            const bound = element.__nt_attrs || (element.__nt_attrs = {})
             if (bound[name]) continue // already bound (value may legitimately contain "{{")
             bound[name] = true
-                ; (element.__b_attr_tpl || (element.__b_attr_tpl = {}))[name] = template // a directive may need the original text (nt-link)
+            ;(element.__nt_attr_tpl || (element.__nt_attr_tpl = {}))[name] = template // a directive may need the original text (nt-link)
 
             let prevClasses = null
 

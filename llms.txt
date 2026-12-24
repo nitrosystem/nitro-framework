@@ -2,10 +2,11 @@
 
 > Nitro Framework is a small reactive framework for HTML pages: `nt-*` directives, `{{ }}` interpolation, a safe expression language, dependency injection and automatic updates. AngularJS-like in feel, but a different engine: no `$scope`, no digest, no built-in filters. It is the client-side runtime of Business Engine. ES2020, zero dependencies.
 
-Read the AI guide first, then the page of the directive or concept in question. `docs/api.json` is the machine-readable reference (directives, options, services, functions, app methods, and `doesNotExist`). Pages on `main` describe the latest code; for a released version replace `main` with the tag (for example `v0.1.0`).
+Read the cheat sheet first (small), then the AI guide, then the page of the directive or concept in question. `docs/api.json` is the machine-readable reference (directives, options, services, functions, app methods, and `doesNotExist`). Pages on `main` describe the latest code; for a released version replace `main` with the tag (for example `v0.1.0`).
 
 ## Start
 
+- [Cheat sheet](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/cheatsheet.md): every directive, the rules and one full example in one small page (read this first)
 - [AI guide](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/ai-guide.md): rules for answering users correctly, what does not exist
 - [Documentation index](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/README.md): map of all pages
 - [Getting started](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/getting-started.md): install and the smallest page

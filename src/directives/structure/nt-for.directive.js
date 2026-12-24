@@ -12,8 +12,8 @@ export function BindFor(app, expressionService) {
         terminal: true,
         priority: 100,
         compile: function (attrs, element, scope, controller) {
-            if (element.__b_for_processed) return
-            element.__b_for_processed = true
+            if (element.__nt_for_processed) return
+            element.__nt_for_processed = true
 
             // nt-for="item in items"                      -> every change rebuilds all rows (classic mode)
             // nt-for="item in items track by item.Id"     -> keyed mode: rows are reused, moved, added, removed
@@ -76,7 +76,7 @@ export function BindFor(app, expressionService) {
                 own(childScope, 'index', index)
 
                 const dispose = app.createScopeLife(childScope)
-                clone.__b_dispose = dispose
+                clone.__nt_dispose = dispose
 
                 parent.insertBefore(clone, after.nextSibling)
                 app.bindAttributes(clone, childScope)

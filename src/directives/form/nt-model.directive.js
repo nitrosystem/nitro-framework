@@ -8,8 +8,8 @@
 export function BindModel(app, expressionService) {
     return {
         compile: function (attrs, element, scope) {
-            if (element.__b_model_processed) return
-            element.__b_model_processed = true
+            if (element.__nt_model_processed) return
+            element.__nt_model_processed = true
 
             const expr = attrs['nt-model']
             if (!expr) return

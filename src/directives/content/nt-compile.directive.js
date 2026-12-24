@@ -8,8 +8,8 @@
 export function BindCompile(app, expressionService) {
     return {
         compile: function (attrs, element, scope, controller) {
-            if (element.__b_element_processed) return
-            element.__b_element_processed = true
+            if (element.__nt_compile_processed) return
+            element.__nt_compile_processed = true
 
             const expr = attrs['nt-compile']
             if (expr === '') return

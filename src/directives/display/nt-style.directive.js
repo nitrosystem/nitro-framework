@@ -20,8 +20,8 @@ const ITEM = /^(?:'([^']+)'|"([^"]+)"|([A-Za-z_-][\w-]*))\s*:\s*([\s\S]+)$/
 export function BindStyle(app, expressionService) {
     return {
         compile: function (attrs, element, scope) {
-            if (element.__b_style_processed) return
-            element.__b_style_processed = true
+            if (element.__nt_style_processed) return
+            element.__nt_style_processed = true
 
             let expr = trim(attrs['nt-style'] || '')
             if (expr.charAt(0) === '{' && expr.charAt(expr.length - 1) === '}') expr = expr.slice(1, -1)

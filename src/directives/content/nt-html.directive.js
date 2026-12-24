@@ -17,13 +17,13 @@
 export function BindHtml(app, expressionService, htmlSanitizer) {
     return {
         compile: function (attrs, element, scope) {
-            if (element.__b_html_processed) return
-            element.__b_html_processed = true
+            if (element.__nt_html_processed) return
+            element.__nt_html_processed = true
 
             const expr = attrs['nt-html']
             if (!expr) return
 
-            const trusted = attrs.trusted === 'true' && !(element.__b_attrs && element.__b_attrs.trusted)
+            const trusted = attrs.trusted === 'true' && !(element.__nt_attrs && element.__nt_attrs.trusted)
 
             // fail closed: without a sanitizer untrusted HTML must not be rendered at all
             if (!trusted && !htmlSanitizer)

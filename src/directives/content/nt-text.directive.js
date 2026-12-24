@@ -8,8 +8,8 @@
 export function BindText(app, expressionService) {
     return {
         compile: function (attrs, element, scope) {
-            if (element.__b_text_processed) return
-            element.__b_text_processed = true
+            if (element.__nt_text_processed) return
+            element.__nt_text_processed = true
 
             const expr = attrs['nt-text']
             if (expr === '') return

@@ -10,8 +10,8 @@
 export function BindShow(app, expressionService, globalService) {
     return {
         compile: function (attrs, element, scope) {
-            if (element.__b_show_processed) return
-            element.__b_show_processed = true
+            if (element.__nt_show_processed) return
+            element.__nt_show_processed = true
 
             const expr = attrs['nt-show']
 

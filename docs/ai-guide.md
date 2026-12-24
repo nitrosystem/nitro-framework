@@ -8,6 +8,7 @@ A small client-side framework: you write HTML with `nt-*` attributes and `{{ }}`
 
 ## How to find the truth
 
+0. Start with the [cheat sheet](cheatsheet.md): one small page with every directive, the rules and a full example.
 1. Read [`llms.txt`](../llms.txt) for the list of pages, or [`llms-full.txt`](../llms-full.txt) for all of them in one file.
 2. Use [`api.json`](api.json) for exact names: the directives, their options, the services, the functions, the `NitroApp` methods and the list `doesNotExist`.
 3. Open the page of a directive before you show its syntax: `docs/directives/<name>.md`.

@@ -14,8 +14,8 @@
 export function BindDate(app, expressionService, dateService) {
     return {
         compile: function (attrs, element, scope) {
-            if (element.__b_date_processed) return
-            element.__b_date_processed = true
+            if (element.__nt_date_processed) return
+            element.__nt_date_processed = true
 
             const expr = attrs['nt-date']
             const options = {

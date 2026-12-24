@@ -8,8 +8,8 @@
 export function BindClass(app, expressionService) {
     return {
         compile: function (attrs, element, scope) {
-            if (element.__b_class_processed) return
-            element.__b_class_processed = true
+            if (element.__nt_class_processed) return
+            element.__nt_class_processed = true
 
             const expr = attrs['nt-class']
             if (!expr) return

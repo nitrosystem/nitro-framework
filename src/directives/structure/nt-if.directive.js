@@ -12,8 +12,8 @@ export function BindIf(app, expressionService) {
         terminal: true,
         priority: 90,
         compile: function (attrs, element, scope, controller) {
-            if (element.__b_if_processed) return
-            element.__b_if_processed = true
+            if (element.__nt_if_processed) return
+            element.__nt_if_processed = true
 
             const raw = attrs['nt-if']
             const expr = typeof raw === 'string' ? trim(raw) : raw

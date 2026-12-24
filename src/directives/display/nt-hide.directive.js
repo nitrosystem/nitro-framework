@@ -10,8 +10,8 @@
 export function BindHide(app, expressionService, globalService) {
     return {
         compile: function (attrs, element, scope) {
-            if (element.__b_hide_processed) return
-            element.__b_hide_processed = true
+            if (element.__nt_hide_processed) return
+            element.__nt_hide_processed = true
 
             const expr = attrs['nt-hide']
 

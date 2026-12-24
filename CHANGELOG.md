@@ -4,6 +4,14 @@ All notable changes to this project are written here. The format follows [Keep a
 
 ## [Unreleased]
 
+### Changed
+
+- Internal element markers renamed from `__b_*` to `__nt_*` (for example `__nt_attr_tpl`, `__nt_for_processed`), matching the `nt-` prefix. `nt-compile` uses `__nt_compile_processed` (it was `__b_element_processed`). These are private; nothing in the public API changes.
+
+### Added
+
+- `docs/cheatsheet.md`: one small page (about 6 KB) with every directive, the rules and a complete example, for AI tools that truncate long files. It is the first page of `llms.txt` and `llms-full.txt`.
+
 ## [0.2.0]
 
 ### Removed (BREAKING)
@@ -13,7 +21,7 @@ All notable changes to this project are written here. The format follows [Keep a
 
 ### Added
 
-- Logo (`assets/logo.png`).
+- Logo (`assets/logo.svg`, `assets/logo-mark.svg`).
 
 ### Changed
 

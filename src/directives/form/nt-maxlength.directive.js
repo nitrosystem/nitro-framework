@@ -10,8 +10,8 @@
 export function BindMaxLength(app, expressionService, globalService) {
     return {
         compile: function (attrs, element, scope) {
-            if (element.__b_maxlength_processed) return
-            element.__b_maxlength_processed = true
+            if (element.__nt_maxlength_processed) return
+            element.__nt_maxlength_processed = true
             const tagName = element.tagName.toLowerCase()
 
             // Only work for input and textarea
