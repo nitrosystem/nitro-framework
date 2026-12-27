@@ -1,6 +1,5 @@
 import { MAP } from './helpers.mjs'
 import { ExpressionService as RealES } from '../src/services/expression.service.js'
-import { GlobalService as RealGS } from '../src/services/global.service.js'
 import { JSDOM } from 'jsdom'
 
 const dom = new JSDOM('<!doctype html><body></body>')

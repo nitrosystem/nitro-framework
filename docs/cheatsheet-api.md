@@ -2,7 +2,7 @@
 
 For people (and AI assistants) who write directives, components or services. One small page; each section links to the full page. For the directives themselves see [cheatsheet.md](cheatsheet.md).
 
-Services are asked for **by parameter name** (and `$inject`): `app`, `expressionService`, `dateService`, `globalService`, `htmlSanitizer`.
+Services are asked for **by parameter name** (and `$inject`): `app`, `expressionService` (core), `dateService` (module `date`), `htmlSanitizer` (module `html`).
 
 ```js
 function BindTitle(app, expressionService) { /* ... */ }
@@ -45,13 +45,12 @@ expressionService.extractPropertyPaths(expr).forEach((path) => app.watch(path, s
 | `on(name, cb)` / `broadcast(name, ...args)` / `clearListeners(name?)` | Events inside one context. `on` returns an unsubscribe function. |
 | `destroy()` | Releases every watch and child context of this context; runs `$onDestroy`. |
 
-Registering: `service(name, Class)`, `directive(name, factory)`, `filter(name, fn)`, `function(name, fn)`, `controller(name, Class)`, `use(plugin, options)`.
+Registering: `use(module, options)` where a module is `export default function install(app, options) {...}` ([Modules](guides/modules.md)), `service(name, Class)`, `directive(name, factory)`, `filter(name, fn)`, `function(name, fn)`, `controller(name, Class)`.
 
 ## Other services
 
-- **dateService** ([page](services/date-service.md)): `format(value, format?, { calendar, locale, digits })`, `relative(value, options?)`, `parse(value, calendar?)`, `registerCalendar(name, calendar)`. Also available inside expressions as `date(value, format, calendar, locale)`.
-- **globalService** ([page](services/global-service.md)): `isElementVisible(el)`, `nextAnimationFrame(fn, doubleFrame?)` only.
-- **htmlSanitizer** ([page](services/html-sanitizer-service.md)): `sanitize(html)` returns a safe `DocumentFragment`; lists `allowedTags`, `allowedAttributes`, `urlSchemes`, `dropWithContent`.
+- **dateService** ([page](services/date-service.md), `use(date)` from `nitro-framework/date`): `format(value, format?, { calendar, locale, digits })`, `relative(value, options?)`, `parse(value, calendar?)`, `registerCalendar(name, calendar)`. Also available inside expressions as `date(value, format, calendar, locale)`.
+- **htmlSanitizer** ([page](services/html-sanitizer-service.md), `use(html)` from `nitro-framework/html`): `sanitize(html)` returns a safe `DocumentFragment`; lists `allowedTags`, `allowedAttributes`, `urlSchemes`, `dropWithContent`.
 
 ## Write a directive (complete recipe: [Writing directives](guides/writing-directives.md))
 
@@ -105,4 +104,4 @@ view.destroy()
 
 ## Not available
 
-`$scope`, `$apply`, `$watch`, `$http`, `$q`, `.component()`, `templateUrl`, `$ctrl`, a directive `link` function, a destroy hook for directives, built-in filters.
+`$scope`, `$apply`, `$watch`, `$http`, `$q`, `.component()`, `templateUrl`, `$ctrl`, a directive `link` function, a destroy hook for directives, built-in filters, `globalService`.

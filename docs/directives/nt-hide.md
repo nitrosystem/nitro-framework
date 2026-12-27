@@ -2,6 +2,8 @@
 
 The opposite of [nt-show](nt-show.md): hides the element (`display: none`) when the condition is true.
 
+**Module:** `nitro-framework/display` (add it with `createApp().use(display)`; also included in `nitro-framework/full`).
+
 ## Syntax
 
 ```html

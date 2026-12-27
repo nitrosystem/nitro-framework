@@ -1,12 +1,11 @@
 import { ExpressionService as RealES } from '../src/services/expression.service.js'
-import { GlobalService as RealGS } from '../src/services/global.service.js'
 import { JSDOM } from 'jsdom'
 
 const dom = new JSDOM('<!doctype html><body></body>')
 globalThis.document = dom.window.document
 globalThis.Node = dom.window.Node
 const { NitroApp } = await import('../src/app.js')
-const { BindChange } = await import('../src/directives/events/nt-change.directive.js')
+const { BindChange } = await import('../src/modules/basic/nt-change.directive.js')
 class ES {
     constructor() {
         this.filters = {}

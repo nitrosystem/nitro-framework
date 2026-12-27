@@ -4,14 +4,32 @@ All notable changes to this project are written here. The format follows [Keep a
 
 ## [Unreleased]
 
-### Changed
+## [0.3.0]
 
-- Internal element markers renamed from `__b_*` to `__nt_*` (for example `__nt_attr_tpl`, `__nt_for_processed`), matching the `nt-` prefix. `nt-compile` uses `__nt_compile_processed` (it was `__b_element_processed`). These are private; nothing in the public API changes.
+The core is now tiny and everything else is an optional module, so a page pays only (in size and in security surface) for what it imports.
+
+### Changed (BREAKING)
+
+- **Entries.** `nitro-framework` = engine + `basic` directives; `nitro-framework/core` = engine only (`NitroApp`, `ExpressionService`); modules `basic`, `display`, `form`, `date`, `html`, `compile` (each `export default function install(app)` plus the `BindXxx` factories); `nitro-framework/full` = everything (what `createApp()` was in 0.2.0). Migration: `import { createApp } from 'nitro-framework/full'`, or `createApp().use(display).use(date)`.
+- `createApp()` no longer registers `dateService`, `htmlSanitizer`, `nt-date`, `nt-html`, `nt-compile`, `nt-style`, `nt-show`, `nt-hide`, `nt-disabled`, `nt-readonly`, `nt-maxlength` by default.
+- The expression function `date()` exists only when the `date` module is installed.
+- `dist/` has one file set per entry; `nitro-framework.*` files now contain engine + basic only, the old contents are in `nitro-framework-full.*`. Every file has its own size budget.
+
+### Removed (BREAKING)
+
+- `GlobalService` and the `globalService` service. Its two helpers became internal utilities (`utils/dom.util.js`) used by `nt-show`, `nt-hide`, `nt-disabled` and `nt-maxlength`. Application helpers belong to the application.
+- The root `createApp` of 0.2.0 (see Entries).
 
 ### Added
 
+- `docs/guides/modules.md`.
+- The default entry is about 11 KB gzipped (was about 16 KB for everything).
 - `docs/cheatsheet-api.md` (services and `app` API in one small page), `docs/guides/writing-directives.md` and `docs/guides/writing-components.md` (complete recipes with tested examples). `docs/api.json` now lists the methods and fields of every service.
 - `docs/cheatsheet.md`: one small page (about 6 KB) with every directive, the rules and a complete example, for AI tools that truncate long files. It is the first page of `llms.txt` and `llms-full.txt`.
+
+### Changed
+
+- Internal element markers renamed from `__b_*` to `__nt_*` (for example `__nt_attr_tpl`, `__nt_for_processed`), matching the `nt-` prefix. `nt-compile` uses `__nt_compile_processed` (it was `__b_element_processed`). These are private; nothing in the public API changes.
 
 ## [0.2.0]
 

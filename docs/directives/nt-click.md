@@ -2,6 +2,8 @@
 
 Calls a function from the scope when the element is clicked.
 
+**Module:** `basic`, included in the default `nitro-framework` entry and in `nitro-framework/full`.
+
 ## Syntax
 
 ```html

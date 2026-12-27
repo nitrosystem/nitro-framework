@@ -1,6 +1,6 @@
 // Every built-in directive and service that takes parameters must list them in $inject, and the list
 // must match the real parameters (so the two cannot drift apart when someone edits a signature).
-import { createApp } from '../src/index.js'
+import { createApp } from '../src/full.js'
 
 let pass = 0,
     fail = 0

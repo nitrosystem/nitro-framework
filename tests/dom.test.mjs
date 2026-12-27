@@ -1,5 +1,4 @@
 import { ExpressionService as RealES } from '../src/services/expression.service.js'
-import { GlobalService as RealGS } from '../src/services/global.service.js'
 import { JSDOM } from 'jsdom'
 
 const dom = new JSDOM('<!doctype html><body></body>')
@@ -9,11 +8,11 @@ globalThis.Element = dom.window.Element
 globalThis.getComputedStyle = dom.window.getComputedStyle.bind(dom.window)
 
 const { NitroApp } = await import('../src/app.js')
-const { BindFor } = await import('../src/directives/structure/nt-for.directive.js')
-const { BindText } = await import('../src/directives/content/nt-text.directive.js')
-const { BindIf } = await import('../src/directives/structure/nt-if.directive.js')
-const { BindShow } = await import('../src/directives/display/nt-show.directive.js')
-const { BindClass } = await import('../src/directives/display/nt-class.directive.js')
+const { BindFor } = await import('../src/modules/basic/nt-for.directive.js')
+const { BindText } = await import('../src/modules/basic/nt-text.directive.js')
+const { BindIf } = await import('../src/modules/basic/nt-if.directive.js')
+const { BindShow } = await import('../src/modules/display/nt-show.directive.js')
+const { BindClass } = await import('../src/modules/basic/nt-class.directive.js')
 
 // ---- minimal stand-ins for the services I have not seen ----
 class ExpressionService {
@@ -32,14 +31,8 @@ class ExpressionService {
         )
     }
 }
-class GlobalService {
-    isElementVisible(el) {
-        return el.style.display !== 'none'
-    }
-}
 
 const root = new NitroApp()
-root.service('globalService', RealGS)
 root.service('expressionService', RealES)
 root.directive('nt-for', BindFor)
     .directive('nt-text', BindText)

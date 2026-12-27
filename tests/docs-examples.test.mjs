@@ -15,7 +15,7 @@ globalThis.Node = dom.window.Node
 globalThis.Element = dom.window.Element
 globalThis.Event = dom.window.Event
 globalThis.getComputedStyle = dom.window.getComputedStyle.bind(dom.window)
-const { createApp } = await import('../src/index.js')
+const { createApp } = await import('../src/full.js')
 
 let pass = 0,
     fail = 0

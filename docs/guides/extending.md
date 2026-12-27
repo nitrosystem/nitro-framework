@@ -85,9 +85,9 @@ The contract:
 
 See [Components](../concepts/components.md) and the recipe [Writing components](writing-components.md).
 
-## A plugin
+## A module (plugin)
 
-A plugin bundles several registrations:
+A module bundles several registrations. The built-in modules (`basic`, `date`, `html`, ...) are written exactly like this ([Modules](modules.md)):
 
 ```js
 const orders = {

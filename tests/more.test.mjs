@@ -1,8 +1,7 @@
 import { MAP } from './helpers.mjs'
-import { DateService } from '../src/services/date.service.js'
-import { HtmlSanitizer } from '../src/services/html-sanitizer.service.js'
+import { DateService } from '../src/modules/date/date.service.js'
+import { HtmlSanitizer } from '../src/modules/html/html-sanitizer.service.js'
 import { ExpressionService as RealES } from '../src/services/expression.service.js'
-import { GlobalService as RealGS } from '../src/services/global.service.js'
 import { JSDOM } from 'jsdom'
 import { samples, formats, expected } from './fixtures/gregorian-golden.mjs'
 
@@ -45,7 +44,6 @@ class ES {
     }
 }
 const root = new NitroApp()
-root.service('globalService', RealGS)
 root.service('expressionService', RealES)
 root.service('dateService', DateService)
 root.service('htmlSanitizer', HtmlSanitizer)

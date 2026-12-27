@@ -2,6 +2,8 @@
 
 Limits the number of characters of a text `input` or `textarea`, with a limit that can come from data.
 
+**Module:** `nitro-framework/form` (add it with `createApp().use(form)`; also included in `nitro-framework/full`).
+
 ## Syntax
 
 ```html

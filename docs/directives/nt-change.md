@@ -2,6 +2,8 @@
 
 Calls a function from the scope when the element fires the `change` event (a checkbox or radio is toggled, a select value changes, an input loses focus after an edit).
 
+**Module:** `basic`, included in the default `nitro-framework` entry and in `nitro-framework/full`.
+
 ## Syntax
 
 ```html

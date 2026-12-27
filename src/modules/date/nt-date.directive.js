@@ -4,7 +4,7 @@
 // Extra attributes: locale="fa|en|..."  digits="native|latn|..."
 /** @typedef {import('../../app.js').NitroApp} NitroApp */
 /** @typedef {import('../../services/expression.service.js').ExpressionService} ExpressionService */
-/** @typedef {import('../../services/date.service.js').DateService} DateService */
+/** @typedef {import('./date.service.js').DateService} DateService */
 
 /**
  * @param {NitroApp} app

@@ -1,13 +1,12 @@
+import { nextAnimationFrame } from '../../utils/dom.util.js'
 /** @typedef {import('../../app.js').NitroApp} NitroApp */
 /** @typedef {import('../../services/expression.service.js').ExpressionService} ExpressionService */
-/** @typedef {import('../../services/global.service.js').GlobalService} GlobalService */
 
 /**
  * @param {NitroApp} app
  * @param {ExpressionService} expressionService
- * @param {GlobalService} globalService
  */
-export function BindMaxLength(app, expressionService, globalService) {
+export function BindMaxLength(app, expressionService) {
     return {
         compile: function (attrs, element, scope) {
             if (element.__nt_maxlength_processed) return
@@ -28,7 +27,7 @@ export function BindMaxLength(app, expressionService, globalService) {
                 const value = expressionService.evaluateExpression(expr, scope)
                 const parsed = parseInt(value, 10)
                 currentMax = isNaN(parsed) || parsed < 0 ? 0 : parsed
-                globalService.nextAnimationFrame(() => {
+                nextAnimationFrame(() => {
                     //Setting native attributes for the first layer of protection
                     element.setAttribute('maxlength', currentMax)
 
@@ -131,4 +130,4 @@ export function BindMaxLength(app, expressionService, globalService) {
 }
 
 // Names for dependency injection (a bundler may rename the real parameters).
-BindMaxLength.$inject = ['app', 'expressionService', 'globalService']
+BindMaxLength.$inject = ['app', 'expressionService']

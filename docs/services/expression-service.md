@@ -44,7 +44,7 @@ es.functions.double = (n) => n * 2 // same as app.function('double', ...)
 es.filters.upper = (value, args) => String(value).toUpperCase() // same as app.filter('upper', ...)
 ```
 
-Only functions and filters that you register are callable. Names such as `constructor` or `toString` are never callable. `createApp()` registers one function, `date` (by the DateService), and no filters.
+Only functions and filters that you register are callable. Names such as `constructor` or `toString` are never callable. Nothing is registered by default; the `date` module registers one function, `date` (by the DateService).
 
 ## Behavior
 

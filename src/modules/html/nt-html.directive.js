@@ -1,6 +1,6 @@
 /** @typedef {import('../../app.js').NitroApp} NitroApp */
 /** @typedef {import('../../services/expression.service.js').ExpressionService} ExpressionService */
-/** @typedef {import('../../services/html-sanitizer.service.js').HtmlSanitizer} HtmlSanitizer */
+/** @typedef {import('./html-sanitizer.service.js').HtmlSanitizer} HtmlSanitizer */
 
 // nt-html="expr"            the HTML is cleaned by the htmlSanitizer service before it reaches the page.
 // nt-html="expr" trusted="true"   the HTML is put in the page as it is (you take responsibility for it).

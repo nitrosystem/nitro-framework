@@ -2,6 +2,8 @@
 
 Keeps the element in the page only while the condition is true. When it is false the element is removed from the DOM (a comment marks its place).
 
+**Module:** `basic`, included in the default `nitro-framework` entry and in `nitro-framework/full`.
+
 ## Syntax
 
 ```html

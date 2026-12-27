@@ -1,6 +1,6 @@
 import { NitroApp } from '../src/app.js'
 import { ExpressionService } from '../src/services/expression.service.js'
-import { DateService } from '../src/services/date.service.js'
+import { DateService } from '../src/modules/date/date.service.js'
 import { samples, formats, expected } from './fixtures/gregorian-golden.mjs'
 
 let pass = 0,

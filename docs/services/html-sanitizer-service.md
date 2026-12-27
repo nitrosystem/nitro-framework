@@ -1,6 +1,8 @@
 # HtmlSanitizer
 
-The default cleaner behind [nt-html](../directives/nt-html.md). Registered as `htmlSanitizer`. It has no dependency.
+The default cleaner behind [nt-html](../directives/nt-html.md). It has no dependency.
+
+**Module:** `nitro-framework/html`. `createApp().use(html)` registers `htmlSanitizer` and the directive `nt-html`. Also included in `nitro-framework/full`.
 
 ```js
 const fragment = app._services.htmlSanitizer.sanitize('<b onclick="x()">Hi</b><script>alert(1)</script>')
@@ -34,7 +36,8 @@ const fragment = app._services.htmlSanitizer.sanitize('<b onclick="x()">Hi</b><s
 The contract is one method: `sanitize(html)` returns a `DocumentFragment`, or a string that is already safe.
 
 ```js
-import { createApp, HtmlSanitizer } from 'nitro-framework'
+import { createApp } from 'nitro-framework'
+import html, { HtmlSanitizer } from 'nitro-framework/html'
 
 class MySanitizer extends HtmlSanitizer {
     constructor() {
@@ -44,7 +47,7 @@ class MySanitizer extends HtmlSanitizer {
         this.allowedAttributes['*'].add('role')
     }
 }
-const app = createApp().service('htmlSanitizer', MySanitizer)
+const app = createApp().use(html).service('htmlSanitizer', MySanitizer) // use(html) first, then replace the service
 ```
 
 The lists are instance properties: `allowedTags` (a `Set`), `allowedAttributes` (an object: `'*'` and tag names, each a `Set`), `urlSchemes` (`{ href: [...], src: [...] }`) and `dropWithContent` (a `Set`). To use another library, register any class with a `sanitize(html)` method, for example one that calls DOMPurify.

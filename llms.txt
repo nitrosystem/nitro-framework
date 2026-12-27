@@ -1,12 +1,13 @@
 # nitro-framework
 
-> Nitro Framework is a small reactive framework for HTML pages: `nt-*` directives, `{{ }}` interpolation, a safe expression language, dependency injection and automatic updates. AngularJS-like in feel, but a different engine: no `$scope`, no digest, no built-in filters. It is the client-side runtime of Business Engine. ES2020, zero dependencies.
+> Nitro Framework is a small reactive framework for HTML pages: `nt-*` directives (in optional modules: `basic` is the default, `display`, `form`, `date`, `html`, `compile` are imports), `{{ }}` interpolation, a safe expression language, dependency injection and automatic updates. AngularJS-like in feel, but a different engine: no `$scope`, no digest, no built-in filters. It is the client-side runtime of Business Engine. ES2020, zero dependencies.
 
 Read the cheat sheet first (small), then the AI guide, then the page of the directive or concept in question. `docs/api.json` is the machine-readable reference (directives, options, services, functions, app methods, and `doesNotExist`). Pages on `main` describe the latest code; for a released version replace `main` with the tag (for example `v0.1.0`).
 
 ## Start
 
 - [Cheat sheet](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/cheatsheet.md): every directive, the rules and one full example in one small page (read this first)
+- [Modules and imports](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/guides/modules.md): which import has which directive (a directive whose module is not installed does nothing)
 - [Cheat sheet: services and app API](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/cheatsheet-api.md): expressionService, dateService, app.watch/updateModel/..., directive and component skeletons (small)
 - [AI guide](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/ai-guide.md): rules for answering users correctly, what does not exist
 - [Documentation index](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/README.md): map of all pages
@@ -48,7 +49,6 @@ Read the cheat sheet first (small), then the AI guide, then the page of the dire
 - [NitroApp API](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/reference/app-api.md): all app and context methods
 - [ExpressionService](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/services/expression-service.md): evaluate expressions, registries
 - [DateService](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/services/date-service.md): dates, tokens, calendars
-- [GlobalService](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/services/global-service.md): the two DOM helpers of the directives, how to extend it
 - [HtmlSanitizer](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/services/html-sanitizer-service.md): allowlists, replacing it
 
 ## Guides

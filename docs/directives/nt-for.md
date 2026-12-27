@@ -2,6 +2,8 @@
 
 Repeats the element for every item of a list.
 
+**Module:** `basic`, included in the default `nitro-framework` entry and in `nitro-framework/full`.
+
 ## Syntax
 
 ```html

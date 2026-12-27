@@ -11,7 +11,7 @@ app.service('orderService', OrderService)
 
 ## Rules
 
-- `app.service(name, Class)` builds the instance **immediately** and stores it under `name`. The services it needs must be registered before it (`createApp()` registers `globalService`, `expressionService`, `dateService`, `htmlSanitizer` in a working order).
+- `app.service(name, Class)` builds the instance **immediately** and stores it under `name`. The services it needs must be registered before it (`createApp()` registers `expressionService` first; the `date` and `html` modules register `dateService` and `htmlSanitizer` when you `use` them).
 - A directive is a function that receives its dependencies and returns the directive object. It is called once for every element that uses it.
 - The special name `app` is the app (or the context) that is doing the injecting.
 - Parameter names are read from the function's source and cached. A parameter with a default value (`options = {}`) is read as a name too (and finds no service, so the default applies); give the function an explicit `$inject` when you want to be exact.

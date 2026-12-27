@@ -2,7 +2,7 @@
 
 ## The app
 
-`createApp()` returns a `NitroApp` that already has the built-in directives and services registered. `NitroApp` alone is empty (it needs an `expressionService`); `createApp()` is what you normally use.
+`createApp()` returns a `NitroApp` that has the `expressionService` and the directives of the entry you imported it from: `nitro-framework` gives the `basic` directives, `nitro-framework/core` none, `nitro-framework/full` all of them ([Modules](../guides/modules.md)). `NitroApp` alone is empty (it needs an `expressionService`); `createApp()` is what you normally use.
 
 ```js
 import { createApp } from 'nitro-framework'

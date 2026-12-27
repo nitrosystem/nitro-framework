@@ -1,28 +1,27 @@
+import { isElementVisible } from '../../utils/dom.util.js'
 /** @typedef {import('../../app.js').NitroApp} NitroApp */
 /** @typedef {import('../../services/expression.service.js').ExpressionService} ExpressionService */
-/** @typedef {import('../../services/global.service.js').GlobalService} GlobalService */
 
 /**
  * @param {NitroApp} app
  * @param {ExpressionService} expressionService
- * @param {GlobalService} globalService
  */
-export function BindShow(app, expressionService, globalService) {
+export function BindHide(app, expressionService) {
     return {
         compile: function (attrs, element, scope) {
-            if (element.__nt_show_processed) return
-            element.__nt_show_processed = true
+            if (element.__nt_hide_processed) return
+            element.__nt_hide_processed = true
 
-            const expr = attrs['nt-show']
+            const expr = attrs['nt-hide']
 
             const render = () => {
-                const oldValue = globalService.isElementVisible(element)
+                const oldValue = isElementVisible(element)
                 const value = expressionService.evaluateCondition(expr, scope)
 
-                element.style.display = value ? '' : 'none'
-                element.setAttribute('nt-show-val', !!value)
+                element.style.display = value ? 'none' : ''
+                element.setAttribute('nt-hide-val', !!value)
 
-                if (!oldValue && value) app.broadcast('onElementDisplayChange', { element, value })
+                if (!oldValue && !value) app.broadcast('onElementDisplayChange', { element, value: !value })
             }
 
             render()
@@ -36,4 +35,4 @@ export function BindShow(app, expressionService, globalService) {
 }
 
 // Names for dependency injection (a bundler may rename the real parameters).
-BindShow.$inject = ['app', 'expressionService', 'globalService']
+BindHide.$inject = ['app', 'expressionService']

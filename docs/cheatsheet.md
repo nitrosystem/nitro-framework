@@ -7,14 +7,27 @@ Nitro Framework is a reactive framework for HTML: `nt-*` attributes, `{{ }}` int
 ## Setup
 
 ```js
-import { createApp } from 'nitro-framework'
+import { createApp } from 'nitro-framework' // engine + the basic directives
+import display from 'nitro-framework/display' // optional modules, one import each
 
 const scope = { user: { name: 'Ana' } } // any plain object
-const app = createApp()
+const app = createApp().use(display)
 app.mount('#app', scope) // scans the element once; assign to scope properties to update the page
 ```
 
-Browser global instead of `import`: `NitroFramework.createApp()`.
+Directives live in **modules**. The default entry has `basic`; add the others with `use`, or `import { createApp } from 'nitro-framework/full'` for all of them. A directive whose module is not installed does nothing.
+
+| Module (import `nitro-framework/<name>`) | Directives |
+| --- | --- |
+| `basic` (in the default entry) | `nt-text` `nt-link` `nt-class` `nt-if` `nt-for` `nt-model` `nt-click` `nt-change` |
+| `display` | `nt-style` `nt-show` `nt-hide` |
+| `form` | `nt-disabled` `nt-readonly` `nt-maxlength` |
+| `date` | `nt-date` (and the expression function `date()`) |
+| `html` | `nt-html` |
+| `compile` | `nt-compile` |
+| `core` | no directive (engine only); `full` = everything |
+
+Browser global instead of `import`: `NitroFramework.createApp()` (default and full bundles only).
 
 ## Rules (read these first)
 
@@ -28,6 +41,7 @@ Browser global instead of `import`: `NitroFramework.createApp()`.
 8. `nt-html` cleans HTML. `trusted="true"` skips cleaning (only for HTML you wrote). `nt-compile` runs directives inside HTML (trusted templates only).
 9. `nt-model` gives strings for text/number inputs and a boolean for checkboxes.
 10. No `nt-else`: use a second element with the opposite condition.
+11. If a directive does nothing, its **module is not installed** (see the table above).
 
 ## Directives
 
@@ -51,6 +65,8 @@ Browser global instead of `import`: `NitroFramework.createApp()`.
 Also: `{{ expression }}` in text and attributes (`class="btn {{ kind }}"`), `{{ ::once }}`, and the attribute `nt-once` (evaluate the element's `{{ }}` once).
 
 ## One example with many features
+
+This example uses `display`, `form` and `date` directives, so it needs `nitro-framework/full` (or those three modules).
 
 **Template**
 
@@ -134,6 +150,6 @@ Base URL: `https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/`
 
 - `docs/cheatsheet-api.md`: services and the `app` API for people who write directives or components (small).
 - `llms.txt`: index of every page. `llms-full.txt`: all pages in one file (large).
-- `docs/ai-guide.md`, `docs/reference/expressions.md`, `docs/concepts/reactivity.md`, `docs/guides/extending.md`, `docs/guides/from-angularjs.md`.
+- `docs/guides/modules.md` (which import has which directive), `docs/ai-guide.md`, `docs/reference/expressions.md`, `docs/concepts/reactivity.md`, `docs/guides/extending.md`, `docs/guides/from-angularjs.md`.
 - One page per directive: `docs/directives/nt-text.md`, `nt-html.md`, `nt-compile.md`, `nt-date.md`, `nt-link.md`, `nt-class.md`, `nt-style.md`, `nt-show.md`, `nt-hide.md`, `nt-if.md`, `nt-for.md`, `nt-model.md`, `nt-disabled.md`, `nt-readonly.md`, `nt-maxlength.md`, `nt-click.md`, `nt-change.md`.
 - Machine-readable reference: `docs/api.json`.

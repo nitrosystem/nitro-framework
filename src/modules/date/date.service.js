@@ -1,4 +1,4 @@
-/** @typedef {import('./expression.service.js').ExpressionService} ExpressionService */
+/** @typedef {import('../../services/expression.service.js').ExpressionService} ExpressionService */
 
 // ----------------------------------------------------------------------------
 //  DateService - date infrastructure of the core (no external date library)
@@ -30,7 +30,7 @@
 //  NOTE: no String.prototype.startsWith/endsWith/trim here (some legacy page scripts replace the native methods).
 // ----------------------------------------------------------------------------
 
-import { trim } from '../utils/string.util.js'
+import { trim } from '../../utils/string.util.js'
 
 const ISO = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:[.,](\d+))?)?)?\s*(Z|[+-]\d{2}:?\d{2})?$/i
 const ASPNET = /^\/Date\((-?\d+)(?:[+-]\d{4})?\)\/$/

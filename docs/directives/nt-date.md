@@ -2,6 +2,8 @@
 
 Shows a date in the element, formatted. Works with the [DateService](../services/date-service.md).
 
+**Module:** `nitro-framework/date` (add it with `createApp().use(date)`; also included in `nitro-framework/full`).
+
 ## Syntax
 
 ```html

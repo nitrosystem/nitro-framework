@@ -2,6 +2,8 @@
 
 Sets the `href` of an element.
 
+**Module:** `basic`, included in the default `nitro-framework` entry and in `nitro-framework/full`.
+
 ## Syntax
 
 ```html

@@ -2,6 +2,8 @@
 
 Shows the element when the condition is true and hides it (`display: none`) when it is false. The element stays in the page.
 
+**Module:** `nitro-framework/display` (add it with `createApp().use(display)`; also included in `nitro-framework/full`).
+
 ## Syntax
 
 ```html

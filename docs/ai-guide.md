@@ -29,6 +29,8 @@ A small client-side framework: you write HTML with `nt-*` attributes and `{{ }}`
 9. `nt-model` gives **strings** for text and number inputs, a boolean for checkboxes.
 10. `nt-if` and `nt-show` take a condition. There is no `nt-else`; use a second element with the opposite condition.
 11. The core has no Persian/Jalali calendar and no router, HTTP client or form validation.
+12. **Directives live in modules.** `import { createApp } from 'nitro-framework'` has only the `basic` directives (`nt-text`, `nt-link`, `nt-class`, `nt-if`, `nt-for`, `nt-model`, `nt-click`, `nt-change`). For `nt-style`/`nt-show`/`nt-hide` add `nitro-framework/display`, for `nt-disabled`/`nt-readonly`/`nt-maxlength` add `nitro-framework/form`, for `nt-date` add `nitro-framework/date`, for `nt-html` add `nitro-framework/html`, for `nt-compile` add `nitro-framework/compile` (`createApp().use(display)`), or take everything from `nitro-framework/full`. Always tell the user which import their answer needs. See [Modules](guides/modules.md).
+13. There is no `globalService` (removed in 0.3.0) and no `GlobalService` export.
 
 ## Which directive for which need
 
@@ -43,7 +45,7 @@ A small client-side framework: you write HTML with `nt-*` attributes and `{{ }}`
 | set inline style from data | [nt-style](directives/nt-style.md) |
 | bind an input | [nt-model](directives/nt-model.md) |
 | run code on click / change | [nt-click](directives/nt-click.md) / [nt-change](directives/nt-change.md) |
-| format a date | [nt-date](directives/nt-date.md) or `{{ date(x, 'DD MMM YYYY') }}` |
+| format a date | [nt-date](directives/nt-date.md) or `{{ date(x, 'DD MMM YYYY') }}` (module `date`) |
 | build a link | [nt-link](directives/nt-link.md) or `href="/p/{{ id }}"` |
 | disable / make read-only / limit length | [nt-disabled](directives/nt-disabled.md), [nt-readonly](directives/nt-readonly.md), [nt-maxlength](directives/nt-maxlength.md) |
 | add their own directive, filter or service | [Extending](guides/extending.md) |
@@ -75,7 +77,7 @@ A small client-side framework: you write HTML with `nt-*` attributes and `{{ }}`
 ```
 
 ```js
-import { createApp } from 'nitro-framework'
+import { createApp } from 'nitro-framework' // every directive of this example is in the default entry (basic)
 
 const scope = { query: '', results: [] }
 const app = createApp()

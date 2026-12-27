@@ -1,6 +1,6 @@
 # NitroApp API
 
-`createApp()` returns a `NitroApp`. A **context** (returned by `mount`, `spawn` and `createIsolatedContext`) has the same methods; methods that touch listeners act on that context only.
+`createApp()` (from `nitro-framework`, `nitro-framework/core` or `nitro-framework/full`) returns a `NitroApp`. A **context** (returned by `mount`, `spawn` and `createIsolatedContext`) has the same methods; methods that touch listeners act on that context only.
 
 ## Registering parts
 
@@ -78,11 +78,19 @@ app.mount('#app', scope, { controller, context })
 
 ## Package exports
 
-```js
-import { NitroApp, createApp, ExpressionService, GlobalService, DateService, HtmlSanitizer } from 'nitro-framework'
-```
+| Import | Names |
+| --- | --- |
+| `nitro-framework` | `createApp` (engine + basic), `NitroApp`, `ExpressionService` |
+| `nitro-framework/core` | `createApp` (engine only), `NitroApp`, `ExpressionService` |
+| `nitro-framework/full` | `createApp` (everything), `NitroApp`, `ExpressionService`, `DateService`, `HtmlSanitizer` |
+| `nitro-framework/basic` | default `install(app)`; `BindText`, `BindLink`, `BindClass`, `BindIf`, `BindFor`, `BindModel`, `BindClick`, `BindChange` |
+| `nitro-framework/display` | default `install(app)`; `BindStyle`, `BindShow`, `BindHide` |
+| `nitro-framework/form` | default `install(app)`; `BindDisabled`, `BindReadonly`, `BindMaxLength` |
+| `nitro-framework/date` | default `install(app)`; `DateService`, `BindDate` |
+| `nitro-framework/html` | default `install(app)`; `HtmlSanitizer`, `BindHtml` |
+| `nitro-framework/compile` | default `install(app)`; `BindCompile` |
 
-Browser bundles: `dist/nitro-framework.esm.js` (readable), `dist/nitro-framework.esm.min.js` (ES module), `dist/nitro-framework.iife.min.js` (classic script, global `NitroFramework`). See [Build and distribution](../guides/distribution.md).
+Browser files for every entry are in `dist/`. See [Modules](../guides/modules.md) and [Build and distribution](../guides/distribution.md).
 
 ## Related
 

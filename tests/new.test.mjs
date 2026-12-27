@@ -11,8 +11,7 @@ globalThis.Element = dom.window.Element
 globalThis.getComputedStyle = dom.window.getComputedStyle.bind(dom.window)
 const { NitroApp } = await import('../src/app.js')
 const { ExpressionService } = await import('../src/services/expression.service.js')
-const { GlobalService } = await import('../src/services/global.service.js')
-const { BindText } = await import('../src/directives/content/nt-text.directive.js')
+const { BindText } = await import('../src/modules/basic/nt-text.directive.js')
 let pass = 0,
     fail = 0
 const ok = (n, c, e) => {
@@ -21,7 +20,6 @@ const ok = (n, c, e) => {
 }
 const mk = () => {
     const a = new NitroApp()
-    a.service('globalService', GlobalService)
     a.service('expressionService', ExpressionService)
     a.directive('nt-text', BindText)
     return a

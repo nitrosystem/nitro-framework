@@ -5,8 +5,8 @@ const dom = new JSDOM('<!doctype html><body></body>')
 globalThis.document = dom.window.document
 globalThis.Node = dom.window.Node
 globalThis.Element = dom.window.Element
-const { createApp, NitroApp, ExpressionService, HtmlSanitizer } = await import('../src/index.js')
-const { BindHtml } = await import('../src/directives/content/nt-html.directive.js')
+const { createApp, NitroApp, ExpressionService, HtmlSanitizer } = await import('../src/full.js')
+const { BindHtml } = await import('../src/modules/html/nt-html.directive.js')
 
 let pass = 0,
     fail = 0

@@ -2,6 +2,8 @@
 
 Puts HTML from an expression into an element. The HTML is cleaned by the [HtmlSanitizer service](../services/html-sanitizer-service.md) first, so content that comes from users cannot run scripts.
 
+**Module:** `nitro-framework/html` (add it with `createApp().use(html)`; also included in `nitro-framework/full`).
+
 ## Syntax
 
 ```html

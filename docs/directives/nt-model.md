@@ -2,6 +2,8 @@
 
 Two-way binding between a form control and a property of the scope.
 
+**Module:** `basic`, included in the default `nitro-framework` entry and in `nitro-framework/full`.
+
 ## Syntax
 
 ```html

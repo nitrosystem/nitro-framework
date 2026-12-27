@@ -2,6 +2,8 @@
 
 Adds or removes CSS classes depending on conditions.
 
+**Module:** `basic`, included in the default `nitro-framework` entry and in `nitro-framework/full`.
+
 ## Syntax
 
 ```html

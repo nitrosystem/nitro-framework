@@ -5,8 +5,8 @@ const dom = new JSDOM('<!doctype html><body></body>')
 globalThis.document = dom.window.document
 globalThis.Node = dom.window.Node
 const { NitroApp } = await import('../src/app.js')
-const { BindFor } = await import('../src/directives/structure/nt-for.directive.js')
-const { BindModel } = await import('../src/directives/form/nt-model.directive.js')
+const { BindFor } = await import('../src/modules/basic/nt-for.directive.js')
+const { BindModel } = await import('../src/modules/basic/nt-model.directive.js')
 class ES {
     constructor() {
         this.filters = {}

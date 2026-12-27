@@ -8,7 +8,7 @@ dom.window.Element.prototype.setHTMLUnsafe = function (h) {
     this.innerHTML = h
 }
 globalThis.requestAnimationFrame = (f) => setTimeout(f, 0)
-const { createApp } = await import('../src/index.js')
+const { createApp } = await import('../src/full.js')
 const cases = {
     'nt-text': `<span nt-text="u.name"></span>`,
     'nt-html': `<span nt-html="u.name"></span>`,

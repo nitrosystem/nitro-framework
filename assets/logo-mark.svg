@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256" role="img" aria-label="Nitro Framework">
+  <title>Nitro Framework</title>
+  <defs>
+    <linearGradient id="nf-blue" x1="14" y1="8" x2="88" y2="94" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2563eb"/>
+      <stop offset="1" stop-color="#06b6d4"/>
+    </linearGradient>
+    <linearGradient id="nf-spark" x1="66" y1="70" x2="66" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f59e0b"/>
+      <stop offset="1" stop-color="#fcd34d"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M50 6 L12 18 V50 C12 72 28 86 50 95 C72 86 88 72 88 50 V18 L66 11.1" stroke="url(#nf-blue)" stroke-width="3.5"/>
+    <path d="M34 70 V32 L66 70" stroke="url(#nf-blue)" stroke-width="7.5"/>
+    <path d="M66 70 V31" stroke="url(#nf-spark)" stroke-width="7.5"/>
+  </g>
+</svg>

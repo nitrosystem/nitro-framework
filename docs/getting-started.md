@@ -6,7 +6,7 @@
 npm install nitro-framework
 ```
 
-Or use a file from `dist/` directly (no build step): see [Build and distribution](guides/distribution.md).
+Or use files from `dist/` directly (no build step): see [Build and distribution](guides/distribution.md). The default import is small (about 11 KB gzipped); extra directives are separate imports ([Modules](guides/modules.md)).
 
 ## The smallest page
 
@@ -43,7 +43,7 @@ Or use a file from `dist/` directly (no build step): see [Build and distribution
 
 What happens:
 
-1. `createApp()` makes an app with the built-in directives and services.
+1. `createApp()` makes an app with the engine and the `basic` directives (the ones used here). Other directives are optional [modules](guides/modules.md): `createApp().use(display)`.
 2. `app.mount('#app', scope)` scans the element once. Directives and `{{ }}` start listening to the properties they use.
 3. Changing the data (`scope.name = 'Bo'`, `scope.todos.push(...)`) updates the page. No other call is needed.
 
@@ -112,4 +112,5 @@ host.querySelector('button').click()
 2. [Directives](directives/README.md): the 17 built-in `nt-*` attributes.
 3. [Reactivity](concepts/reactivity.md): what is detected and what is not.
 4. [Extending](guides/extending.md): your own functions, filters, services and directives.
-5. Coming from AngularJS? Read [Coming from AngularJS](guides/from-angularjs.md) first.
+5. [Modules and imports](guides/modules.md): which import has which directive, and how to keep a page small.
+6. Coming from AngularJS? Read [Coming from AngularJS](guides/from-angularjs.md) first.

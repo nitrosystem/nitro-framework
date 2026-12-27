@@ -1,12 +1,20 @@
 {
   "name": "nitro-framework",
-  "version": "0.2.0",
-  "description": "AngularJS-like, but light and modern: reactive bindings, directives, DI and expressions. ~16 KB gzipped, zero dependencies, no build step needed.",
+  "version": "0.3.0",
+  "description": "AngularJS-like, but light and modern: reactive bindings, directives, DI and expressions. A tiny core plus optional modules. Zero dependencies, no build step needed.",
   "type": "module",
   "main": "./src/index.js",
   "module": "./src/index.js",
   "exports": {
     ".": "./src/index.js",
+    "./core": "./src/core.js",
+    "./basic": "./src/modules/basic/index.js",
+    "./display": "./src/modules/display/index.js",
+    "./form": "./src/modules/form/index.js",
+    "./date": "./src/modules/date/index.js",
+    "./html": "./src/modules/html/index.js",
+    "./compile": "./src/modules/compile/index.js",
+    "./full": "./src/full.js",
     "./dist/*": "./dist/*",
     "./package.json": "./package.json"
   },

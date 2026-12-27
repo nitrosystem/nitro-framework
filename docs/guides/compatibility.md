@@ -9,7 +9,7 @@
 
 ## No build step needed
 
-`dist/nitro-framework.iife.min.js` is a classic script (global `NitroFramework`); `dist/nitro-framework.esm.min.js` is an ES module. See [Build and distribution](distribution.md).
+`dist/nitro-framework.iife.min.js` is a classic script (global `NitroFramework`); the `dist/*.esm.min.js` files are ES modules (one per entry: `core`, `basic`, `display`, ...). See [Build and distribution](distribution.md) and [Modules](modules.md).
 
 ## Pages with old scripts (ASP.NET MS Ajax, legacy libraries)
 
@@ -19,4 +19,4 @@ If you write directives or services for such pages, avoid `String.prototype.trim
 
 ## Size
 
-The minified bundle is about 17 KB gzipped (the build fails above 20 KB). There are no runtime dependencies.
+The default entry (engine + basic directives) is about 11 KB gzipped, `core` alone about 8 KB, everything (`full`) about 16 KB. Every file has a size budget and the build fails above it. There are no runtime dependencies. See [Modules](modules.md).

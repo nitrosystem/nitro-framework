@@ -20,20 +20,20 @@ const ok = (n, c, e) => {
     console.log((c ? 'PASS ' : 'FAIL ') + n)
 }
 
-const index = JSON.stringify(fileURLToPath(new URL('../src/index.js', import.meta.url)))
+const index = JSON.stringify(fileURLToPath(new URL('../src/full.js', import.meta.url)))
 const template = `<p nt-text="n"></p><ul><li nt-for="x in xs" nt-text="x"></li></ul><i nt-style="{color: c}"></i><b nt-class="{'on': flag}"></b>`
 const entry = `
 import { createApp } from ${index};
 
 // top-level names that are also the names of injected services
 const app = createApp();
-const expressionService = 'x', globalService = 'x', dateService = 'x';
+const expressionService = 'x', htmlSanitizer = 'x', dateService = 'x';
 
 const host = document.createElement('div');
 host.innerHTML = ${JSON.stringify(template)};
 document.body.appendChild(host);
 app.mount(host, { n: 'hello', xs: ['a', 'b'], c: 'red', flag: true });
-globalThis.__html = host.innerHTML + (expressionService + globalService + dateService);
+globalThis.__html = host.innerHTML + (expressionService + htmlSanitizer + dateService);
 `
 
 const result = await build({

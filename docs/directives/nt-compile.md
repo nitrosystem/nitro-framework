@@ -2,6 +2,8 @@
 
 Puts an HTML template from an expression into an element and then **runs the directives and `{{ }}` inside it**, using the current scope. Use it for templates that are stored as data (for example a template loaded from a server) and need data binding.
 
+**Module:** `nitro-framework/compile` (add it with `createApp().use(compile)`; also included in `nitro-framework/full`). It is a separate module on purpose: the HTML is not cleaned.
+
 ## Syntax
 
 ```html

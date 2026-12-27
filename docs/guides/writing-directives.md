@@ -48,7 +48,8 @@ What the framework does around `compile`:
 | Create content (children) | `Object.create(scope)` for a child scope, `app.bindAttributes(el, childScope)` and `app.detectElements(el, childScope, controller, false)` |
 | Release what you created | `app.createScopeLife(childScope)` returns a `dispose` function |
 | Talk to other parts | `app.on(name, cb)` and `app.broadcast(name, ...args)` |
-| Dates, sanitizing, visibility | `dateService`, `htmlSanitizer`, `globalService` (ask for them in `$inject`) |
+| Dates, sanitizing | `dateService` (module `date`), `htmlSanitizer` (module `html`): ask for them in `$inject`; the module must be installed |
+| Visible-element check, animation frame | not services: copy the few lines you need (the core has no `globalService`) |
 
 Rules for scopes you create: a row or child scope is `Object.create(scope)`. Put your own variables on it with `Object.defineProperty(rowScope, 'index', { value, writable: true, enumerable: true, configurable: true })`, **not** with a plain assignment (`rowScope.index = 0`): if the parent already made `index` reactive, a plain assignment would hit the parent's setter and overwrite the parent's value.
 
@@ -116,6 +117,8 @@ app.directive('app-toggle', BindToggle)
 <button app-toggle="menu.open">Menu</button>
 <nav nt-show="menu.open">...</nav>
 ```
+
+(`nt-show` comes from the `display` module: `createApp().use(display)`.)
 
 ## Example 3: a terminal directive that creates content
 

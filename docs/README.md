@@ -1,8 +1,8 @@
 # Nitro Framework documentation
 
-Nitro Framework is a small reactive framework for HTML pages: directives (`nt-*` attributes), `{{ }}` interpolation, a safe expression language, dependency injection and automatic updates when your data changes. It reads like AngularJS 1.x but it is a different, much smaller engine (about 17 KB gzipped, no dependencies, no build step). It is the client-side runtime of Business Engine.
+Nitro Framework is a small reactive framework for HTML pages: directives (`nt-*` attributes), `{{ }}` interpolation, a safe expression language, dependency injection and automatic updates when your data changes. It reads like AngularJS 1.x but it is a different, much smaller engine (the core is about 8 KB gzipped, the default import about 11 KB, optional modules on top; no dependencies, no build step). It is the client-side runtime of Business Engine.
 
-**Status:** version 0.2.0 (pre-1.0, the API may still change).
+**Status:** version 0.3.0 (pre-1.0, the API may still change).
 
 ## Start here
 
@@ -12,6 +12,7 @@ Nitro Framework is a small reactive framework for HTML pages: directives (`nt-*`
 | Look up a directive | [Directives](directives/README.md) |
 | Know what an expression can contain | [Expressions](reference/expressions.md) |
 | Understand updates and what is detected | [Reactivity](concepts/reactivity.md) |
+| Choose imports and keep a page small | [Modules](guides/modules.md) |
 | Add your own directive, filter or service | [Extending](guides/extending.md), [Writing directives](guides/writing-directives.md), [Writing components](guides/writing-components.md) |
 | Convert AngularJS code | [Coming from AngularJS](guides/from-angularjs.md) |
 | Answer users as an AI assistant | [AI guide](ai-guide.md) |
@@ -29,10 +30,11 @@ Nitro Framework is a small reactive framework for HTML pages: directives (`nt-*`
 - [Directives](directives/README.md) (one page each: [nt-text](directives/nt-text.md), [nt-html](directives/nt-html.md), [nt-compile](directives/nt-compile.md), [nt-date](directives/nt-date.md), [nt-link](directives/nt-link.md), [nt-class](directives/nt-class.md), [nt-style](directives/nt-style.md), [nt-show](directives/nt-show.md), [nt-hide](directives/nt-hide.md), [nt-if](directives/nt-if.md), [nt-for](directives/nt-for.md), [nt-model](directives/nt-model.md), [nt-disabled](directives/nt-disabled.md), [nt-readonly](directives/nt-readonly.md), [nt-maxlength](directives/nt-maxlength.md), [nt-click](directives/nt-click.md), [nt-change](directives/nt-change.md))
 - [Expressions](reference/expressions.md)
 - [NitroApp API](reference/app-api.md)
-- Services: [ExpressionService](services/expression-service.md), [DateService](services/date-service.md), [GlobalService](services/global-service.md), [HtmlSanitizer](services/html-sanitizer-service.md)
+- Services: [ExpressionService](services/expression-service.md), [DateService](services/date-service.md) (module `date`), [HtmlSanitizer](services/html-sanitizer-service.md) (module `html`)
 
 ## Guides
 
+- [Modules and imports](guides/modules.md)
 - [Extending the framework](guides/extending.md)
 - [Writing directives](guides/writing-directives.md)
 - [Writing components](guides/writing-components.md)
@@ -54,7 +56,7 @@ Nitro Framework is a small reactive framework for HTML pages: directives (`nt-*`
 
 ## Versions
 
-Pages in `main` describe the latest code. For a released version read the same path under its git tag, for example `https://github.com/nitrosystem/nitro-framework/blob/v0.2.0/docs/README.md`. Raw files: `https://raw.githubusercontent.com/nitrosystem/nitro-framework/<tag-or-main>/docs/<path>`.
+Pages in `main` describe the latest code. For a released version read the same path under its git tag, for example `https://github.com/nitrosystem/nitro-framework/blob/v0.3.0/docs/README.md`. Raw files: `https://raw.githubusercontent.com/nitrosystem/nitro-framework/<tag-or-main>/docs/<path>`.
 
 ## Quality
 

@@ -2,6 +2,8 @@
 
 Sets the `disabled` property of an element from a condition.
 
+**Module:** `nitro-framework/form` (add it with `createApp().use(form)`; also included in `nitro-framework/full`).
+
 ## Syntax
 
 ```html

@@ -2,6 +2,8 @@
 
 Sets inline CSS properties from expressions.
 
+**Module:** `nitro-framework/display` (add it with `createApp().use(display)`; also included in `nitro-framework/full`).
+
 ## Syntax
 
 ```html

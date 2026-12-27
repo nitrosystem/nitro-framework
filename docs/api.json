@@ -1,7 +1,7 @@
 {
   "name": "nitro-framework",
-  "version": "0.2.0",
-  "description": "Reactive bindings, directives, dependency injection and expressions. ES2020, zero dependencies, no build step needed.",
+  "version": "0.3.0",
+  "description": "Reactive bindings, directives, dependency injection and expressions. A tiny core plus optional modules. ES2020, zero dependencies, no build step needed.",
   "repository": "https://github.com/nitrosystem/nitro-framework",
   "docs": {
     "index": "https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/README.md",
@@ -11,22 +11,206 @@
     "llms": "https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/llms.txt",
     "llmsFull": "https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/llms-full.txt",
     "rawBase": "https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/",
-    "note": "For a released version replace 'main' in rawBase with the tag, e.g. v0.2.0."
+    "note": "For a released version replace 'main' in rawBase with the tag, e.g. v0.3.0.",
+    "modules": "https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/guides/modules.md"
+  },
+  "guides": {
+    "writingDirectives": "docs/guides/writing-directives.md",
+    "writingComponents": "docs/guides/writing-components.md",
+    "extending": "docs/guides/extending.md",
+    "modules": "docs/guides/modules.md"
   },
   "usage": {
-    "module": "import { createApp } from 'nitro-framework'; const app = createApp(); app.mount('#app', scope)",
+    "default": "import { createApp } from 'nitro-framework'; const app = createApp(); app.mount('#app', scope)   // engine + basic directives",
+    "modules": "import { createApp } from 'nitro-framework'; import display from 'nitro-framework/display'; createApp().use(display).mount('#app', scope)",
+    "everything": "import { createApp } from 'nitro-framework/full'",
     "script": "<script src=\"dist/nitro-framework.iife.min.js\"></script> NitroFramework.createApp().mount('#app', scope)",
-    "browserGlobal": "NitroFramework"
+    "browserGlobal": "NitroFramework (default and full bundles only)",
+    "rule": "A directive whose module is not installed does nothing."
   },
-  "exports": [
-    "NitroApp",
-    "createApp",
-    "ExpressionService",
-    "GlobalService",
-    "DateService",
-    "HtmlSanitizer"
-  ],
   "directivePrefix": "nt-",
+  "modules": [
+    {
+      "name": "core",
+      "import": "nitro-framework/core",
+      "summary": "Engine only: NitroApp (reactivity, interpolation, DI, contexts) and ExpressionService. createApp() has no directive.",
+      "directives": [],
+      "services": [
+        "expressionService"
+      ],
+      "functions": [],
+      "gzipKb": 8.3
+    },
+    {
+      "name": "basic",
+      "import": "nitro-framework/basic (also the default nitro-framework entry)",
+      "summary": "The directives most pages need.",
+      "directives": [
+        "nt-text",
+        "nt-link",
+        "nt-class",
+        "nt-if",
+        "nt-for",
+        "nt-model",
+        "nt-click",
+        "nt-change"
+      ],
+      "services": [],
+      "functions": [],
+      "gzipKb": 3.0
+    },
+    {
+      "name": "display",
+      "import": "nitro-framework/display",
+      "summary": "Inline style and show/hide.",
+      "directives": [
+        "nt-style",
+        "nt-show",
+        "nt-hide"
+      ],
+      "services": [],
+      "functions": [],
+      "gzipKb": 1.4
+    },
+    {
+      "name": "form",
+      "import": "nitro-framework/form",
+      "summary": "disabled, readonly, maxlength from data.",
+      "directives": [
+        "nt-disabled",
+        "nt-readonly",
+        "nt-maxlength"
+      ],
+      "services": [],
+      "functions": [],
+      "gzipKb": 1.1
+    },
+    {
+      "name": "date",
+      "import": "nitro-framework/date",
+      "summary": "Date formatting.",
+      "directives": [
+        "nt-date"
+      ],
+      "services": [
+        "dateService"
+      ],
+      "functions": [
+        "date"
+      ],
+      "gzipKb": 2.5
+    },
+    {
+      "name": "html",
+      "import": "nitro-framework/html",
+      "summary": "Sanitized HTML.",
+      "directives": [
+        "nt-html"
+      ],
+      "services": [
+        "htmlSanitizer"
+      ],
+      "functions": [],
+      "gzipKb": 1.6
+    },
+    {
+      "name": "compile",
+      "import": "nitro-framework/compile",
+      "summary": "Templates whose directives run. Trusted templates only; the HTML is not cleaned.",
+      "directives": [
+        "nt-compile"
+      ],
+      "services": [],
+      "functions": [],
+      "gzipKb": 0.4
+    }
+  ],
+  "entries": {
+    "nitro-framework": {
+      "createApp": "engine + basic",
+      "exports": [
+        "NitroApp",
+        "createApp",
+        "ExpressionService"
+      ],
+      "dist": "dist/nitro-framework.*"
+    },
+    "nitro-framework/core": {
+      "createApp": "engine only",
+      "exports": [
+        "NitroApp",
+        "createApp",
+        "ExpressionService"
+      ],
+      "dist": "dist/core.*"
+    },
+    "nitro-framework/full": {
+      "createApp": "everything",
+      "exports": [
+        "NitroApp",
+        "createApp",
+        "ExpressionService",
+        "DateService",
+        "HtmlSanitizer"
+      ],
+      "dist": "dist/nitro-framework-full.*"
+    },
+    "nitro-framework/basic": {
+      "default": "install(app)",
+      "exports": [
+        "BindText",
+        "BindLink",
+        "BindClass",
+        "BindIf",
+        "BindFor",
+        "BindModel",
+        "BindClick",
+        "BindChange"
+      ],
+      "dist": "dist/basic.*"
+    },
+    "nitro-framework/display": {
+      "default": "install(app)",
+      "exports": [
+        "BindStyle",
+        "BindShow",
+        "BindHide"
+      ],
+      "dist": "dist/display.*"
+    },
+    "nitro-framework/form": {
+      "default": "install(app)",
+      "exports": [
+        "BindDisabled",
+        "BindReadonly",
+        "BindMaxLength"
+      ],
+      "dist": "dist/form.*"
+    },
+    "nitro-framework/date": {
+      "default": "install(app)",
+      "exports": [
+        "DateService",
+        "BindDate"
+      ],
+      "dist": "dist/date.*"
+    },
+    "nitro-framework/html": {
+      "default": "install(app)",
+      "exports": [
+        "HtmlSanitizer",
+        "BindHtml"
+      ],
+      "dist": "dist/html.*"
+    },
+    "nitro-framework/compile": {
+      "default": "install(app)",
+      "exports": [
+        "BindCompile"
+      ],
+      "dist": "dist/compile.*"
+    }
+  },
   "directives": [
     {
       "name": "nt-text",
@@ -53,7 +237,9 @@
         }
       ],
       "notes": [],
-      "doc": "docs/directives/nt-text.md"
+      "doc": "docs/directives/nt-text.md",
+      "module": "basic",
+      "import": "nitro-framework (default) or nitro-framework/basic"
     },
     {
       "name": "nt-html",
@@ -89,7 +275,9 @@
       "notes": [
         "The inserted HTML is not compiled; use nt-compile for that (trusted templates only)."
       ],
-      "doc": "docs/directives/nt-html.md"
+      "doc": "docs/directives/nt-html.md",
+      "module": "html",
+      "import": "nitro-framework/html"
     },
     {
       "name": "nt-compile",
@@ -110,7 +298,9 @@
         }
       ],
       "notes": [],
-      "doc": "docs/directives/nt-compile.md"
+      "doc": "docs/directives/nt-compile.md",
+      "module": "compile",
+      "import": "nitro-framework/compile"
     },
     {
       "name": "nt-date",
@@ -162,7 +352,9 @@
         }
       ],
       "notes": [],
-      "doc": "docs/directives/nt-date.md"
+      "doc": "docs/directives/nt-date.md",
+      "module": "date",
+      "import": "nitro-framework/date"
     },
     {
       "name": "nt-link",
@@ -176,7 +368,9 @@
       ],
       "options": [],
       "notes": [],
-      "doc": "docs/directives/nt-link.md"
+      "doc": "docs/directives/nt-link.md",
+      "module": "basic",
+      "import": "nitro-framework (default) or nitro-framework/basic"
     },
     {
       "name": "nt-class",
@@ -190,7 +384,9 @@
       ],
       "options": [],
       "notes": [],
-      "doc": "docs/directives/nt-class.md"
+      "doc": "docs/directives/nt-class.md",
+      "module": "basic",
+      "import": "nitro-framework (default) or nitro-framework/basic"
     },
     {
       "name": "nt-style",
@@ -204,7 +400,9 @@
       ],
       "options": [],
       "notes": [],
-      "doc": "docs/directives/nt-style.md"
+      "doc": "docs/directives/nt-style.md",
+      "module": "display",
+      "import": "nitro-framework/display"
     },
     {
       "name": "nt-show",
@@ -214,12 +412,13 @@
       "priority": 0,
       "terminal": false,
       "requires": [
-        "expressionService",
-        "globalService"
+        "expressionService"
       ],
       "options": [],
       "notes": [],
-      "doc": "docs/directives/nt-show.md"
+      "doc": "docs/directives/nt-show.md",
+      "module": "display",
+      "import": "nitro-framework/display"
     },
     {
       "name": "nt-hide",
@@ -229,12 +428,13 @@
       "priority": 0,
       "terminal": false,
       "requires": [
-        "expressionService",
-        "globalService"
+        "expressionService"
       ],
       "options": [],
       "notes": [],
-      "doc": "docs/directives/nt-hide.md"
+      "doc": "docs/directives/nt-hide.md",
+      "module": "display",
+      "import": "nitro-framework/display"
     },
     {
       "name": "nt-if",
@@ -248,7 +448,9 @@
       ],
       "options": [],
       "notes": [],
-      "doc": "docs/directives/nt-if.md"
+      "doc": "docs/directives/nt-if.md",
+      "module": "basic",
+      "import": "nitro-framework (default) or nitro-framework/basic"
     },
     {
       "name": "nt-for",
@@ -265,7 +467,9 @@
         "Rows get nt-for-clone and nt-for-index attributes.",
         "No (key, value) in object form."
       ],
-      "doc": "docs/directives/nt-for.md"
+      "doc": "docs/directives/nt-for.md",
+      "module": "basic",
+      "import": "nitro-framework (default) or nitro-framework/basic"
     },
     {
       "name": "nt-model",
@@ -279,7 +483,9 @@
       ],
       "options": [],
       "notes": [],
-      "doc": "docs/directives/nt-model.md"
+      "doc": "docs/directives/nt-model.md",
+      "module": "basic",
+      "import": "nitro-framework (default) or nitro-framework/basic"
     },
     {
       "name": "nt-disabled",
@@ -289,12 +495,13 @@
       "priority": 0,
       "terminal": false,
       "requires": [
-        "expressionService",
-        "globalService"
+        "expressionService"
       ],
       "options": [],
       "notes": [],
-      "doc": "docs/directives/nt-disabled.md"
+      "doc": "docs/directives/nt-disabled.md",
+      "module": "form",
+      "import": "nitro-framework/form"
     },
     {
       "name": "nt-readonly",
@@ -308,7 +515,9 @@
       ],
       "options": [],
       "notes": [],
-      "doc": "docs/directives/nt-readonly.md"
+      "doc": "docs/directives/nt-readonly.md",
+      "module": "form",
+      "import": "nitro-framework/form"
     },
     {
       "name": "nt-maxlength",
@@ -318,12 +527,13 @@
       "priority": 0,
       "terminal": false,
       "requires": [
-        "expressionService",
-        "globalService"
+        "expressionService"
       ],
       "options": [],
       "notes": [],
-      "doc": "docs/directives/nt-maxlength.md"
+      "doc": "docs/directives/nt-maxlength.md",
+      "module": "form",
+      "import": "nitro-framework/form"
     },
     {
       "name": "nt-click",
@@ -337,7 +547,9 @@
       ],
       "options": [],
       "notes": [],
-      "doc": "docs/directives/nt-click.md"
+      "doc": "docs/directives/nt-click.md",
+      "module": "basic",
+      "import": "nitro-framework (default) or nitro-framework/basic"
     },
     {
       "name": "nt-change",
@@ -351,7 +563,9 @@
       ],
       "options": [],
       "notes": [],
-      "doc": "docs/directives/nt-change.md"
+      "doc": "docs/directives/nt-change.md",
+      "module": "basic",
+      "import": "nitro-framework (default) or nitro-framework/basic"
     }
   ],
   "attributesHandledByTheApp": [
@@ -405,26 +619,8 @@
         "allowLegacyKeywords",
         "throwOnError",
         "cacheSize"
-      ]
-    },
-    {
-      "name": "globalService",
-      "class": "GlobalService",
-      "summary": "The two DOM/timing helpers the built-in directives use (isElementVisible, nextAnimationFrame); extend it for application helpers.",
-      "doc": "docs/services/global-service.md",
-      "methods": [
-        {
-          "name": "isElementVisible",
-          "signature": "isElementVisible(el)",
-          "summary": "True when the element is visible."
-        },
-        {
-          "name": "nextAnimationFrame",
-          "signature": "nextAnimationFrame(fn, doubleFrame = false)",
-          "summary": "Runs fn on the next animation frame (timer fallback)."
-        }
       ],
-      "fields": []
+      "module": "core"
     },
     {
       "name": "dateService",
@@ -463,7 +659,8 @@
           "summary": "The calendar object; throws for an unknown name."
         }
       ],
-      "fields": []
+      "fields": [],
+      "module": "date"
     },
     {
       "name": "htmlSanitizer",
@@ -482,14 +679,16 @@
         "allowedAttributes",
         "urlSchemes",
         "dropWithContent"
-      ]
+      ],
+      "module": "html"
     }
   ],
   "functions": [
     {
       "name": "date",
       "signature": "date(value, format, calendar, locale)",
-      "summary": "Formats a date (DateService.format)."
+      "summary": "Formats a date (DateService.format).",
+      "module": "date"
     }
   ],
   "filters": [],
@@ -554,7 +753,7 @@
       {
         "name": "use",
         "signature": "use(plugin, options?)",
-        "summary": "Plugin = function(app, options) or {install(app, options)}."
+        "summary": "app.use(module, options): a module is a function install(app, options) or an object with install; returns the app."
       },
       {
         "name": "hasController",
@@ -689,11 +888,8 @@
     "$event in nt-click",
     "(key, value) in object in nt-for",
     "built-in filters",
+    "globalService / GlobalService (removed in 0.3.0)",
+    "a createApp() that contains every directive, other than nitro-framework/full",
     "a Persian/Jalali calendar in the core"
-  ],
-  "guides": {
-    "writingDirectives": "docs/guides/writing-directives.md",
-    "writingComponents": "docs/guides/writing-components.md",
-    "extending": "docs/guides/extending.md"
-  }
+  ]
 }

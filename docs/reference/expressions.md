@@ -60,7 +60,7 @@ These are common in JavaScript or AngularJS, and **are not supported**. They eva
 
 ## Registered functions and filters
 
-`createApp()` ships **one** function, `date(value, format, calendar, locale)` (see [DateService](../services/date-service.md)), and **no filters**. Register your own:
+The engine ships **no function and no filter**. The `date` module (`nitro-framework/date`, also in `full`) registers **one** function, `date(value, format, calendar, locale)` (see [DateService](../services/date-service.md)). Register your own:
 
 ```js
 app.function('double', (n) => n * 2)          // {{ double(qty) }}

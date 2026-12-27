@@ -11,7 +11,7 @@ globalThis.Node = dom.window.Node
 globalThis.Element = dom.window.Element
 globalThis.Event = dom.window.Event
 globalThis.getComputedStyle = dom.window.getComputedStyle.bind(dom.window)
-const api = await import('../src/index.js')
+const api = await import('../src/full.js')
 const { buildLlmsFull, docsInOrder } = await import('../scripts/build-docs.mjs')
 
 let pass = 0,
@@ -35,8 +35,6 @@ ok(
     spec.version === pkg.version && spec.name === pkg.name,
     `${spec.name}@${spec.version}`,
 )
-ok('A2 exports match src/index.js', same(spec.exports, Object.keys(api)), diff(spec.exports, Object.keys(api)))
-
 const names = spec.directives.map((d) => d.name)
 ok(
     'A3 directives match the registered ones',
@@ -192,33 +190,7 @@ ok(
     ok('C3 documented function and filter examples', out === '8 ANA!', out)
 }
 {
-    const gs = app._services.globalService
     const ds = app._services.dateService
-    const gsMethods = Object.getOwnPropertyNames(api.GlobalService.prototype).filter((n) => n !== 'constructor')
-    ok(
-        'C4 GlobalService has exactly the two methods the directives use',
-        same(gsMethods, ['isElementVisible', 'nextAnimationFrame']),
-        gsMethods.join(', '),
-    )
-    ok('C4a isElementVisible is false for a non-element', gs.isElementVisible(null) === false)
-
-    // the subclass example of global-service.md
-    const text = read('docs/services/global-service.md')
-    const block = /```js\n(import \{ createApp, GlobalService \} from 'nitro-framework'[\s\S]*?)\n```/.exec(text)
-    ok('C4b the subclass example is in global-service.md', !!block)
-    if (block) {
-        const code = block[1].replace(/^import .*\n/, '').replace(/\nconst app = /, '\nreturn ')
-        const a = new Function('createApp', 'GlobalService', code)(api.createApp, api.GlobalService)
-        const host = document.createElement('div')
-        host.innerHTML = '<p nt-show="open">x</p><input nt-maxlength="3">'
-        a.mount(host, { open: false })
-        ok(
-            'C4c a GlobalService subclass keeps the directives working and adds its own method',
-            a._services.globalService.formatFileSize(2048) === '2.0 KB' &&
-                host.querySelector('p').style.display === 'none',
-            host.innerHTML,
-        )
-    }
     ok(
         'C5 DateService examples',
         ds.format('2026-12-01', 'DD MMM YYYY') === '01 Dec 2026' &&
@@ -580,6 +552,94 @@ const mountHtml = (a, html, scope) => {
         ok(
             'K8 a callback in locals reaches the parent and destroying the parent destroys the child',
             pv.controller.picked === 5 && child._destroyed === true,
+        )
+    }
+}
+
+// ---- modules and entries in api.json ----
+{
+    const { createApp: createCore } = await import('../src/core.js')
+    for (const m of spec.modules) {
+        const a = createCore()
+        const before = {
+            d: Object.keys(a._directives),
+            s: Object.keys(a._services),
+            f: Object.keys(a._services.expressionService.functions),
+        }
+        if (m.name !== 'core') a.use((await import(`../src/modules/${m.name}/index.js`)).default)
+        const d = Object.keys(a._directives).filter((x) => before.d.indexOf(x) < 0)
+        const sv = Object.keys(a._services).filter((x) => before.s.indexOf(x) < 0)
+        const f = Object.keys(a._services.expressionService.functions).filter((x) => before.f.indexOf(x) < 0)
+        ok(`M1 module ${m.name}: directives`, same(d, m.directives), diff(d, m.directives))
+        ok(
+            `M2 module ${m.name}: services (besides the core one)`,
+            same(
+                sv,
+                m.services.filter((x) => x !== 'expressionService'),
+            ),
+            diff(sv, m.services),
+        )
+        ok(`M3 module ${m.name}: functions`, same(f, m.functions), diff(f, m.functions))
+    }
+    const files = {
+        'nitro-framework': '../src/index.js',
+        'nitro-framework/core': '../src/core.js',
+        'nitro-framework/full': '../src/full.js',
+    }
+    for (const m of ['basic', 'display', 'form', 'date', 'html', 'compile'])
+        files['nitro-framework/' + m] = `../src/modules/${m}/index.js`
+    for (const [entry, file] of Object.entries(files)) {
+        const mod = await import(file)
+        const names = Object.keys(mod).filter((k) => k !== 'default')
+        ok(
+            `M4 entry ${entry}: exports match api.json`,
+            same(names, spec.entries[entry].exports),
+            diff(names, spec.entries[entry].exports),
+        )
+        if (spec.entries[entry].default)
+            ok(`M5 entry ${entry}: default export is install(app)`, typeof mod.default === 'function')
+    }
+    for (const d of spec.directives) {
+        const page = read(d.doc)
+        ok(
+            `M6 ${d.name}: page names its module`,
+            page.indexOf(d.module === 'basic' ? '**Module:** `basic`' : `nitro-framework/${d.module}`) >= 0,
+        )
+    }
+    ok(
+        'M7 every package.json export resolves',
+        Object.entries(pkg.exports).every(([k, v]) => v.indexOf('./src/') !== 0 || existsSync(join(root, v))),
+        '',
+    )
+    ok(
+        'M8 package.json exports match the entries of api.json',
+        same(
+            Object.keys(pkg.exports)
+                .filter((k) => k.indexOf('./dist') < 0 && k !== './package.json')
+                .map((k) => (k === '.' ? 'nitro-framework' : 'nitro-framework/' + k.slice(2))),
+            Object.keys(spec.entries),
+        ),
+    )
+}
+{
+    // the sanitizer example of html-sanitizer-service.md
+    const text = read('docs/services/html-sanitizer-service.md')
+    const block =
+        /```js\n(import \{ createApp \} from 'nitro-framework'\nimport html, \{ HtmlSanitizer \}[\s\S]*?)\n```/.exec(
+            text,
+        )
+    ok('C10 html-sanitizer-service.md has the subclass example', !!block)
+    if (block) {
+        const { createApp: createCore } = await import('../src/core.js')
+        const html = (await import('../src/modules/html/index.js')).default
+        const code = block[1].replace(/^import .*\n/gm, '').replace(/\nconst app = /, '\nreturn ')
+        const a = new Function('createApp', 'html', 'HtmlSanitizer', code)(createCore, html, api.HtmlSanitizer)
+        const host = document.createElement('div')
+        host.innerHTML = '<div nt-html="t"></div>'
+        a.mount(host, { t: '<details role="x"><summary>s</summary>d</details>' })
+        ok(
+            'C11 the documented sanitizer subclass works',
+            !!host.querySelector('details') && host.querySelector('details').getAttribute('role') === 'x',
         )
     }
 }

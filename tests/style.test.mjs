@@ -5,7 +5,7 @@ globalThis.document = dom.window.document
 globalThis.Node = dom.window.Node
 globalThis.Element = dom.window.Element
 globalThis.getComputedStyle = dom.window.getComputedStyle.bind(dom.window)
-const { createApp } = await import('../src/index.js')
+const { createApp } = await import('../src/full.js')
 let pass = 0,
     fail = 0
 const ok = (n, c) => {
