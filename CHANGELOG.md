@@ -40,7 +40,7 @@ The core is now tiny and everything else is an optional module, so a page pays o
 
 ### Added
 
-- Logo (`assets/logo.svg`, `assets/logo-mark.svg`).
+- Logo (`assets/logo.png`) and an avatar for GitHub and npm (`assets/logo-avatar-512.png`).
 
 ### Changed
 

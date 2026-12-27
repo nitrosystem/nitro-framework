@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/assets/logo.svg" alt="Nitro Framework" width="320">
+  <img src="https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/assets/logo.png" alt="Nitro Framework" width="360">
 </p>
 
 # nitro-framework
