@@ -2,6 +2,8 @@
 
 Nitro Framework updates the page when your data changes. There is no digest cycle, no `$apply` and no `$watch(..., true)`.
 
+In the examples on this page, `app` is the object returned by `createApp()` (`import { createApp } from 'nitro-framework/core'`).
+
 ## How it works
 
 1. You hand a plain JavaScript object (the **scope**) to `app.mount(element, scope)`.

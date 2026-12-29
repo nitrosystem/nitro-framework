@@ -582,7 +582,6 @@ const mountHtml = (a, html, scope) => {
         ok(`M3 module ${m.name}: functions`, same(f, m.functions), diff(f, m.functions))
     }
     const files = {
-        'nitro-framework': '../src/index.js',
         'nitro-framework/core': '../src/core.js',
         'nitro-framework/full': '../src/full.js',
     }
@@ -602,8 +601,12 @@ const mountHtml = (a, html, scope) => {
     for (const d of spec.directives) {
         const page = read(d.doc)
         ok(
-            `M6 ${d.name}: page names its module`,
-            page.indexOf(d.module === 'basic' ? '**Module:** `basic`' : `nitro-framework/${d.module}`) >= 0,
+            `M6 ${d.name}: the Setup section names its module and shows the import and use`,
+            page.indexOf('\n## Setup\n') >= 0 &&
+                page.indexOf("import { createApp } from 'nitro-framework/core'") >= 0 &&
+                page.indexOf(`import ${d.module} from 'nitro-framework/${d.module}'`) >= 0 &&
+                page.indexOf(`.use(${d.module})`) >= 0,
+            d.doc,
         )
     }
     ok(
@@ -615,17 +618,28 @@ const mountHtml = (a, html, scope) => {
         'M8 package.json exports match the entries of api.json',
         same(
             Object.keys(pkg.exports)
-                .filter((k) => k.indexOf('./dist') < 0 && k !== './package.json')
-                .map((k) => (k === '.' ? 'nitro-framework' : 'nitro-framework/' + k.slice(2))),
-            Object.keys(spec.entries),
+                .filter((k) => k.indexOf('./dist') < 0 && k !== './package.json' && k !== '.')
+                .map((k) => 'nitro-framework/' + k.slice(2)),
+            Object.keys(spec.entries).filter((k) => k !== 'nitro-framework'),
         ),
+    )
+    let rootMessage = ''
+    try {
+        await import('../src/index.js')
+    } catch (e) {
+        rootMessage = e.message
+    }
+    ok(
+        'M9 the root entry has no default and says so',
+        pkg.exports['.'] === './src/index.js' && rootMessage.indexOf('nitro-framework/core') >= 0,
+        rootMessage,
     )
 }
 {
     // the sanitizer example of html-sanitizer-service.md
     const text = read('docs/services/html-sanitizer-service.md')
     const block =
-        /```js\n(import \{ createApp \} from 'nitro-framework'\nimport html, \{ HtmlSanitizer \}[\s\S]*?)\n```/.exec(
+        /```js\n(import \{ createApp \} from 'nitro-framework\/core'\nimport html, \{ HtmlSanitizer \}[\s\S]*?)\n```/.exec(
             text,
         )
     ok('C10 html-sanitizer-service.md has the subclass example', !!block)
@@ -641,6 +655,70 @@ const mountHtml = (a, html, scope) => {
             'C11 the documented sanitizer subclass works',
             !!host.querySelector('details') && host.querySelector('details').getAttribute('role') === 'x',
         )
+    }
+}
+
+// ---- troubleshooting.md only says what really happens ----
+{
+    const text = read('docs/guides/troubleshooting.md')
+    let message = ''
+    try {
+        api.createApp().mount('#nope', {})
+    } catch (e) {
+        message = e.message
+    }
+    ok(
+        'R1 the "element was not found" message is the real one',
+        message === 'mount(): element "#nope" was not found.' &&
+            text.indexOf('mount(): element "#app" was not found.') >= 0,
+        message,
+    )
+
+    let fnMessage = ''
+    try {
+        api.createApp().function('double', 5)
+    } catch (e) {
+        fnMessage = e.message
+    }
+    ok(
+        'R2 the "must be a function" message is the real one',
+        fnMessage === 'function "double" must be a function.' &&
+            text.indexOf('function "double" must be a function.') >= 0,
+        fnMessage,
+    )
+
+    const root2 = document.createElement('div')
+    root2.innerHTML = '<p id="inside">{{ a }}</p>'
+    const outside = document.createElement('p')
+    outside.textContent = 'x {{ a }}'
+    document.body.appendChild(outside)
+    document.body.appendChild(root2)
+    api.createApp().mount(root2, { a: 1 })
+    ok(
+        'R3 text outside the mounted element stays raw',
+        outside.textContent === 'x {{ a }}' && root2.textContent === '1',
+    )
+
+    const scope = { items: [1, 2] }
+    const r = document.createElement('div')
+    r.innerHTML = '<i nt-for="x in items">{{ x }}</i>'
+    api.createApp().mount(r, scope)
+    scope.items[0] = 9
+    ok('R4 assigning by index is not detected', r.textContent === '12')
+
+    const w = document.createElement('div')
+    w.innerHTML = '<b nt-class="{active: on}"></b>'
+    api.createApp().mount(w, { on: true })
+    ok('R5 nt-class without single quotes does nothing', w.firstChild.className === '')
+
+    for (const heading of [
+        'A directive does nothing',
+        'is shown as text on the page',
+        'Failed to resolve module specifier',
+        'The page does not update',
+        'Two engines on one page',
+    ]) {
+        ok(`R6 troubleshooting has "${heading}"`, text.indexOf(heading) >= 0)
     }
 }
 

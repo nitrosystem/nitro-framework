@@ -2,7 +2,19 @@
 
 Limits the number of characters of a text `input` or `textarea`, with a limit that can come from data.
 
-**Module:** `nitro-framework/form` (add it with `createApp().use(form)`; also included in `nitro-framework/full`).
+## Setup
+
+`nt-maxlength` is in the `form` module. Import it and install it with `use`, otherwise the attribute does nothing:
+
+```js
+import { createApp } from 'nitro-framework/core'
+import form from 'nitro-framework/form'
+
+const app = createApp().use(form)
+app.mount('#app', scope)
+```
+
+Without a bundler: load the full bundle (`dist/nitro-framework-full.iife.min.js`, then `NitroFramework.createApp()`) or the ES module files `dist/core.esm.min.js` and `dist/form.esm.min.js` ([Modules](../guides/modules.md#browser-files-dist)).
 
 ## Syntax
 

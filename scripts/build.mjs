@@ -2,8 +2,7 @@
 //
 //   Every entry of the package is a separate file, so a page downloads only what it uses:
 //
-//   dist/nitro-framework.*        engine + basic directives (the default entry)        esm, esm.min, iife.min
-//   dist/nitro-framework-full.*   everything (core + all modules)                      esm, esm.min, iife.min
+//   dist/nitro-framework-full.*   everything (core + all modules): the file for a classic <script>   esm, esm.min, iife.min
 //   dist/core.*                   engine only, no directives                           esm, esm.min
 //   dist/basic.*  display.*  form.*  date.*  html.*  compile.*   one module each      esm, esm.min
 //
@@ -23,7 +22,6 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs'
 import { gzipSync, brotliCompressSync } from 'node:zlib'
 
 const entries = [
-    { name: 'nitro-framework', entry: 'src/index.js', iife: true, maxGzipKb: 12 },
     { name: 'nitro-framework-full', entry: 'src/full.js', iife: true, maxGzipKb: 20 },
     { name: 'core', entry: 'src/core.js', maxGzipKb: 9 },
     { name: 'basic', entry: 'src/modules/basic/index.js', maxGzipKb: 4 },
@@ -82,7 +80,9 @@ for (const { file, maxGzipKb } of built) {
     console.log(file.padEnd(40), kb(code.length), ' gzip', kb(gz.length), ' brotli', kb(br.length))
 
     if (minified && gz.length > maxGzipKb * 1024) {
-        console.error(`\nSize budget exceeded: ${file} is ${kb(gz.length).trim()} gzipped, the limit is ${maxGzipKb} KB.`)
+        console.error(
+            `\nSize budget exceeded: ${file} is ${kb(gz.length).trim()} gzipped, the limit is ${maxGzipKb} KB.`,
+        )
         process.exitCode = 1
     }
 }

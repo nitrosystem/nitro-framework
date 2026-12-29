@@ -10,10 +10,10 @@ The core is now tiny and everything else is an optional module, so a page pays o
 
 ### Changed (BREAKING)
 
-- **Entries.** `nitro-framework` = engine + `basic` directives; `nitro-framework/core` = engine only (`NitroApp`, `ExpressionService`); modules `basic`, `display`, `form`, `date`, `html`, `compile` (each `export default function install(app)` plus the `BindXxx` factories); `nitro-framework/full` = everything (what `createApp()` was in 0.2.0). Migration: `import { createApp } from 'nitro-framework/full'`, or `createApp().use(display).use(date)`.
-- `createApp()` no longer registers `dateService`, `htmlSanitizer`, `nt-date`, `nt-html`, `nt-compile`, `nt-style`, `nt-show`, `nt-hide`, `nt-disabled`, `nt-readonly`, `nt-maxlength` by default.
+- **Entries.** There is **no default import**: `import ... from 'nitro-framework'` throws an error that lists the entries. You import the engine from `nitro-framework/core` (`NitroApp`, `ExpressionService`, `createApp()` with no directive) and add the modules you need with `use`: `basic`, `display`, `form`, `date`, `html`, `compile` (each `export default function install(app)` plus the `BindXxx` factories); `nitro-framework/full` = everything (what `createApp()` was in 0.2.0). Migration: `import { createApp } from 'nitro-framework/full'`, or `createApp().use(basic).use(display)`.
+- `createApp()` (from `nitro-framework/core`) registers only the `expressionService`: no directive, no `dateService`, no `htmlSanitizer`. Install `basic` and the other modules with `use`.
 - The expression function `date()` exists only when the `date` module is installed.
-- `dist/` has one file set per entry; `nitro-framework.*` files now contain engine + basic only, the old contents are in `nitro-framework-full.*`. Every file has its own size budget.
+- `dist/` has one file set per entry; the classic-script file is `nitro-framework-full.iife.min.js` (everything). The files `nitro-framework.*` no longer exist. Every file has its own size budget.
 
 ### Removed (BREAKING)
 
@@ -22,8 +22,10 @@ The core is now tiny and everything else is an optional module, so a page pays o
 
 ### Added
 
-- `docs/guides/modules.md`.
-- The default entry is about 11 KB gzipped (was about 16 KB for everything).
+- `docs/guides/modules.md` and `docs/guides/troubleshooting.md`.
+- Every directive page has a Setup section with the exact import and `use` line of its module. The tests run each page's examples with that setup.
+- Getting started shows three ways to load the framework (classic script, ES module by URL, npm) and a complete HTML page; a glossary of the words used in the docs.
+- The engine alone is about 8 KB gzipped, engine + `basic` about 11 KB (everything is about 16 KB).
 - `docs/cheatsheet-api.md` (services and `app` API in one small page), `docs/guides/writing-directives.md` and `docs/guides/writing-components.md` (complete recipes with tested examples). `docs/api.json` now lists the methods and fields of every service.
 - `docs/cheatsheet.md`: one small page (about 6 KB) with every directive, the rules and a complete example, for AI tools that truncate long files. It is the first page of `llms.txt` and `llms-full.txt`.
 

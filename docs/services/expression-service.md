@@ -2,6 +2,8 @@
 
 Parses and evaluates [expressions](../reference/expressions.md). Registered as `expressionService`. Directives use it for every value; you use it to evaluate an expression text against your own data.
 
+In the examples on this page, `app` is the object returned by `createApp()` (`import { createApp } from 'nitro-framework/core'`).
+
 ## Methods
 
 | Method | Returns |

@@ -6,7 +6,7 @@
 
 > **AI assistants:** read the [cheat sheet](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/cheatsheet.md) first (one small page, all directives and rules), then [llms-full.txt](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/llms-full.txt) if you need more.
 
-A small reactive framework for HTML pages: **directives** (`nt-*` attributes), **`{{ }}`** interpolation, a safe **expression language**, **dependency injection** and automatic updates when your data changes. AngularJS-like in feel, light and modern in implementation: a tiny core (about 8 KB gzipped) plus optional modules, so a page pays only for what it uses. ES2020, zero dependencies, no build step needed.
+A small reactive framework for HTML pages: **directives** (`nt-*` attributes), **`{{ }}`** interpolation, a safe **expression language**, **dependency injection** and automatic updates when your data changes. AngularJS-like in feel, light and modern in implementation: a tiny core (about 8 KB gzipped) that you import, plus the optional modules you choose, so a page pays only for what it uses. ES2020, zero dependencies, no build step needed.
 
 It is the client-side runtime of Business Engine, and a general-purpose framework on its own.
 
@@ -21,10 +21,9 @@ It is the client-side runtime of Business Engine, and a general-purpose framewor
     </ul>
 </div>
 
-<script type="module">
-    import { createApp } from 'nitro-framework'
-
-    createApp().mount('#app', {
+<script src="https://cdn.jsdelivr.net/npm/nitro-framework@0.3.0/dist/nitro-framework-full.iife.min.js"></script>
+<script>
+    NitroFramework.createApp().mount('#app', {
         name: 'Ana',
         todos: [{ id: 1, title: 'Write docs', done: true }],
     })
@@ -37,21 +36,22 @@ It is the client-side runtime of Business Engine, and a general-purpose framewor
 npm install nitro-framework
 ```
 
-Or load `dist/nitro-framework.iife.min.js` with a `<script>` tag (global `NitroFramework`) or `dist/nitro-framework.esm.min.js` as an ES module.
+Or, without npm, load `dist/nitro-framework-full.iife.min.js` (all modules, global `NitroFramework`) with a `<script>` tag, as above. A browser cannot import a bare package name without a bundler, so ES module files are imported by URL.
 
-## Modules
+## Choose what you import
 
-The default import is the engine plus the directives most pages need (about 11 KB gzipped). Everything else is a separate import:
+There is no default import. You import the engine first, then the modules the page uses (`import ... from 'nitro-framework'` throws an error that explains this):
 
 ```js
-import { createApp } from 'nitro-framework'          // engine + basic: text, link, class, if, for, model, click, change
+import { createApp } from 'nitro-framework/core'     // the engine, about 8 KB gzipped
+import basic from 'nitro-framework/basic'            // nt-text, nt-link, nt-class, nt-if, nt-for, nt-model, nt-click, nt-change
 import display from 'nitro-framework/display'        // nt-style, nt-show, nt-hide
 import date from 'nitro-framework/date'              // nt-date, DateService, date()
 
-createApp().use(display).use(date).mount('#app', scope)
+createApp().use(basic).use(display).use(date).mount('#app', scope)
 ```
 
-Other modules: `form` (`nt-disabled`, `nt-readonly`, `nt-maxlength`), `html` (`nt-html` and the sanitizer), `compile` (`nt-compile`). `nitro-framework/core` is the engine alone and `nitro-framework/full` is everything. See [docs/guides/modules.md](docs/guides/modules.md).
+Other modules: `form` (`nt-disabled`, `nt-readonly`, `nt-maxlength`), `html` (`nt-html` and the sanitizer), `compile` (`nt-compile`). `nitro-framework/full` has everything. See [docs/guides/modules.md](docs/guides/modules.md).
 
 ## Documentation
 

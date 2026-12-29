@@ -2,6 +2,14 @@
 
 A component is a **controller class with its own context**: one instance per use, destroyed together with its parent ([Components](../concepts/components.md) explains the mechanism). This page is the recipe: how to build one, use the services, and clean up.
 
+In every example, `app` is what `createApp()` returns (the examples work with any entry):
+
+```js
+import { createApp } from 'nitro-framework/core'
+
+const app = createApp()
+```
+
 ## The shape
 
 ```js

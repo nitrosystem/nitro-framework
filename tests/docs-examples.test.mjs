@@ -6,7 +6,7 @@
 import { JSDOM } from 'jsdom'
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs'
 import { join, dirname, resolve, relative } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const dom = new JSDOM('<!doctype html><body></body>')
@@ -74,10 +74,46 @@ const normalize = (html) =>
         .replace(/>\s+</g, '><')
         .replace(/^\s+|\s+$/g, '')
 
+// A directive page says how to set the app up (import + use). Its examples are run with exactly that app,
+// so a page that forgets to name the module fails here instead of misleading its readers.
+const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor
+async function appFromSetup(text) {
+    const m = /\n## Setup\n[\s\S]*?```js\n([\s\S]*?)\n```/.exec(text)
+    if (!m) return null
+
+    const code = m[1]
+        .replace(/^\s*app\.mount\(.*\)\s*$/gm, '')
+        .replace(/^import (.+) from 'nitro-framework(?:\/(\w+))?'\s*$/gm, (all, names, sub) => {
+            const target =
+                sub === 'full' || sub === 'core'
+                    ? `src/${sub}.js`
+                    : sub
+                      ? `src/modules/${sub}/index.js`
+                      : 'src/index.js'
+            const url = pathToFileURL(join(root, target)).href
+            return /^\s*\{/.test(names)
+                ? `const ${names} = await import('${url}')`
+                : `const ${names} = (await import('${url}')).default`
+        })
+    return new AsyncFunction(code + '\nreturn app')()
+}
+
 let exampleCount = 0
 for (const file of files) {
     const rel = relative(root, file).replace(/\\/g, '/')
-    const examples = readExamples(readFileSync(file, 'utf8').replace(/\r\n/g, '\n'))
+    const pageText = readFileSync(file, 'utf8').replace(/\r\n/g, '\n')
+    const examples = readExamples(pageText)
+
+    const isDirectivePage = /^docs\/directives\/nt-[\w-]+\.md$/.test(rel)
+    let pageApp = null
+    if (isDirectivePage) {
+        pageApp = await appFromSetup(pageText)
+        ok(
+            `P ${rel} has a Setup block (import and use)`,
+            !!pageApp,
+            'no "## Setup" section with a js block that creates `app`',
+        )
+    }
 
     for (let n = 0; n < examples.length; n++) {
         const ex = examples[n]
@@ -95,7 +131,7 @@ for (const file of files) {
             document.body.appendChild(host)
 
             const scope = new Function('return (' + ex.scope + ')')()
-            createApp().mount(host, scope)
+            ;(pageApp || createApp()).mount(host, scope)
             await wait(40)
 
             const got = normalize(host.innerHTML)

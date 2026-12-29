@@ -29,7 +29,7 @@ A small client-side framework: you write HTML with `nt-*` attributes and `{{ }}`
 9. `nt-model` gives **strings** for text and number inputs, a boolean for checkboxes.
 10. `nt-if` and `nt-show` take a condition. There is no `nt-else`; use a second element with the opposite condition.
 11. The core has no Persian/Jalali calendar and no router, HTTP client or form validation.
-12. **Directives live in modules.** `import { createApp } from 'nitro-framework'` has only the `basic` directives (`nt-text`, `nt-link`, `nt-class`, `nt-if`, `nt-for`, `nt-model`, `nt-click`, `nt-change`). For `nt-style`/`nt-show`/`nt-hide` add `nitro-framework/display`, for `nt-disabled`/`nt-readonly`/`nt-maxlength` add `nitro-framework/form`, for `nt-date` add `nitro-framework/date`, for `nt-html` add `nitro-framework/html`, for `nt-compile` add `nitro-framework/compile` (`createApp().use(display)`), or take everything from `nitro-framework/full`. Always tell the user which import their answer needs. See [Modules](guides/modules.md).
+12. **There is no default import, and directives live in modules.** Always start with `import { createApp } from 'nitro-framework/core'` and install the modules the page needs with `use`: `basic` (`nt-text`, `nt-link`, `nt-class`, `nt-if`, `nt-for`, `nt-model`, `nt-click`, `nt-change`), and for `nt-style`/`nt-show`/`nt-hide` `nitro-framework/display`, for `nt-disabled`/`nt-readonly`/`nt-maxlength` add `nitro-framework/form`, for `nt-date` add `nitro-framework/date`, for `nt-html` add `nitro-framework/html`, for `nt-compile` add `nitro-framework/compile` (`createApp().use(basic).use(display)`), or take everything from `nitro-framework/full`. `import ... from 'nitro-framework'` (no subpath) throws an error. Always tell the user which import their answer needs. See [Modules](guides/modules.md).
 13. There is no `globalService` (removed in 0.3.0) and no `GlobalService` export.
 
 ## Which directive for which need
@@ -77,10 +77,11 @@ A small client-side framework: you write HTML with `nt-*` attributes and `{{ }}`
 ```
 
 ```js
-import { createApp } from 'nitro-framework' // every directive of this example is in the default entry (basic)
+import { createApp } from 'nitro-framework/core'
+import basic from 'nitro-framework/basic' // every directive of this example is in the basic module
 
 const scope = { query: '', results: [] }
-const app = createApp()
+const app = createApp().use(basic)
 app.mount('#app', scope)
 
 // later: assign to change the page

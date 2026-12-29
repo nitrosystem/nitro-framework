@@ -2,7 +2,19 @@
 
 Shows the element when the condition is true and hides it (`display: none`) when it is false. The element stays in the page.
 
-**Module:** `nitro-framework/display` (add it with `createApp().use(display)`; also included in `nitro-framework/full`).
+## Setup
+
+`nt-show` is in the `display` module. Import it and install it with `use`, otherwise the attribute does nothing:
+
+```js
+import { createApp } from 'nitro-framework/core'
+import display from 'nitro-framework/display'
+
+const app = createApp().use(display)
+app.mount('#app', scope)
+```
+
+Without a bundler: load the full bundle (`dist/nitro-framework-full.iife.min.js`, then `NitroFramework.createApp()`) or the ES module files `dist/core.esm.min.js` and `dist/display.esm.min.js` ([Modules](../guides/modules.md#browser-files-dist)).
 
 ## Syntax
 

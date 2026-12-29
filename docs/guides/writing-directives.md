@@ -4,6 +4,14 @@ A directive is a function that returns an object. The framework calls `compile` 
 
 For the short version see [Extending](extending.md). This page is the complete recipe.
 
+In every example, `app` is what `createApp()` returns (the directive and component examples work with any entry; `nt-show` and similar are only needed where a page uses them):
+
+```js
+import { createApp } from 'nitro-framework/core'
+
+const app = createApp()
+```
+
 ## The contract
 
 ```js

@@ -6,31 +6,28 @@
 
 | Entry | Files in `dist/` |
 | --- | --- |
-| default (engine + basic) | `nitro-framework.esm.js`, `nitro-framework.esm.min.js`, `nitro-framework.iife.min.js` |
-| everything | `nitro-framework-full.esm.js`, `.esm.min.js`, `.iife.min.js` |
+| everything (the file for a classic `<script>`) | `nitro-framework-full.esm.js`, `.esm.min.js`, `.iife.min.js` |
 | engine only | `core.esm.js`, `core.esm.min.js` |
 | modules | `basic`, `display`, `form`, `date`, `html`, `compile`: each `<name>.esm.js` and `<name>.esm.min.js` |
 
-- `*.esm.js` is a readable ES module (debugging); `*.esm.min.js` is the minified ES module for `<script type="module">` and bundlers; `*.iife.min.js` is a minified classic script (global `NitroFramework`), built for the default and the full entry only.
+- `*.esm.js` is a readable ES module (debugging); `*.esm.min.js` is the minified ES module for `<script type="module">` and bundlers; `*.iife.min.js` is a minified classic script (global `NitroFramework`), built for the full entry only.
 - `*.min.js.gz` and `*.min.js.br` are pre-compressed copies; `*.map` are source maps.
 
 Identifiers are **not** renamed by the minifier: dependency injection reads parameter names (and the built-ins declare `$inject` as well). If you bundle the framework into your own build and rename identifiers, declare `$inject` on your own classes ([Dependency injection](../concepts/dependency-injection.md)).
 
-Every minified file has a size budget (gzipped) and the build fails above it: default 12 KB, full 20 KB, core 9 KB, `basic` 4 KB, `date` 4 KB, `display`/`form`/`html` 3 KB, `compile` 2 KB.
+Every minified file has a size budget (gzipped) and the build fails above it: full 20 KB, core 9 KB, `basic` 4 KB, `date` 4 KB, `display`/`form`/`html` 3 KB, `compile` 2 KB.
 
 ## Use in a page
 
-Classic script (default bundle: engine + basic directives):
+Classic script (the full bundle: the engine and every module):
 
 ```html
-<script src="dist/nitro-framework.iife.min.js"></script>
+<script src="dist/nitro-framework-full.iife.min.js"></script>
 <script>
     const app = NitroFramework.createApp()
     app.mount('#app', { user: { name: 'Ana' } })
 </script>
 ```
-
-Use `dist/nitro-framework-full.iife.min.js` instead for every directive.
 
 ES modules, only what the page needs:
 
@@ -44,18 +41,19 @@ ES modules, only what the page needs:
 </script>
 ```
 
-Do not mix the default or full file with `core.esm.min.js` in one page: each contains its own engine.
+Do not mix the full file with `core.esm.min.js` in one page: each contains its own engine.
 
 With npm and a bundler:
 
 ```js
-import { createApp } from 'nitro-framework'
+import { createApp } from 'nitro-framework/core'
+import basic from 'nitro-framework/basic'
 import display from 'nitro-framework/display'
 
-const app = createApp().use(display)
+const app = createApp().use(basic).use(display)
 ```
 
-The classic-script global (default and full bundles) exposes `createApp`, `NitroApp` and `ExpressionService`; the full bundle also `DateService` and `HtmlSanitizer`.
+The classic-script global of the full bundle exposes `createApp`, `NitroApp`, `ExpressionService`, `DateService` and `HtmlSanitizer`.
 
 ## Scripts
 

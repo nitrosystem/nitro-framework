@@ -2,7 +2,19 @@
 
 Shows a date in the element, formatted. Works with the [DateService](../services/date-service.md).
 
-**Module:** `nitro-framework/date` (add it with `createApp().use(date)`; also included in `nitro-framework/full`).
+## Setup
+
+`nt-date` is in the `date` module. Import it and install it with `use`, otherwise the attribute does nothing:
+
+```js
+import { createApp } from 'nitro-framework/core'
+import date from 'nitro-framework/date'
+
+const app = createApp().use(date)
+app.mount('#app', scope)
+```
+
+The `date` module also registers `dateService` and the expression function `date()`. Without a bundler: load the full bundle (`dist/nitro-framework-full.iife.min.js`, then `NitroFramework.createApp()`) or the ES module files `dist/core.esm.min.js` and `dist/date.esm.min.js` ([Modules](../guides/modules.md#browser-files-dist)).
 
 ## Syntax
 

@@ -1,9 +1,10 @@
 // Checks that the built files really work (dependency injection included). Usage: npm run test:dist
-//   - the default bundle runs a page that uses the basic directives
+//   - core + the basic module run a page that uses the basic directives
 //   - the full bundle (module and classic script) has every directive
 //   - core and each module are separate files that work together through app.use()
 import { JSDOM } from 'jsdom'
 import { readFileSync } from 'node:fs'
+import { pathToFileURL } from 'node:url'
 
 let failed = 0
 const check = (name, cond) => {
@@ -48,16 +49,21 @@ function runBasic(api, window, label) {
     check(`${label}: reactive`, root.querySelector('p').textContent === 'Hi Sara')
 }
 
-// default bundle (engine + basic): the page above, and a directive that is NOT in it
+// core + basic (separate files): the page above, and a directive that is NOT installed
 {
     const { window } = new JSDOM('<!doctype html><body></body>')
     useWindow(window)
-    const api = await import('../dist/nitro-framework.esm.min.js')
-    runBasic(api, window, 'default esm.min')
+    const core = await import('../dist/core.esm.min.js')
+    const basic = (await import('../dist/basic.esm.min.js')).default
+    const api = { createApp: () => core.createApp().use(basic) }
+    runBasic(api, window, 'core + basic esm.min')
 
     window.document.body.innerHTML = '<b id="s" nt-style="{\'width\': w + \'px\'}"></b>'
     api.createApp().mount('#s', { w: 5 })
-    check('default esm.min: nt-style is not included (it is in the display module)', window.document.getElementById('s').style.width === '')
+    check(
+        'core + basic: nt-style is not installed (it is in the display module)',
+        window.document.getElementById('s').style.width === '',
+    )
 }
 
 // full bundle as an ES module and as a classic script
@@ -74,32 +80,34 @@ function runBasic(api, window, label) {
     useWindow(window)
     runBasic(window.NitroFramework, window, 'full iife.min')
 
-    window.document.body.innerHTML = '<b id="s" nt-style="{\'width\': w + \'px\'}"></b><span id="d" nt-date="d" format="YYYY"></span>'
+    window.document.body.innerHTML =
+        '<b id="s" nt-style="{\'width\': w + \'px\'}"></b><span id="d" nt-date="d" format="YYYY"></span>'
     window.NitroFramework.createApp().mount(window.document.body, { w: 5, d: '2026-12-01' })
-    check('full iife.min: display and date modules', window.document.getElementById('s').style.width === '5px' && window.document.getElementById('d').textContent === '2026')
+    check(
+        'full iife.min: display and date modules',
+        window.document.getElementById('s').style.width === '5px' &&
+            window.document.getElementById('d').textContent === '2026',
+    )
 }
-{
-    const { window } = new JSDOM('<!doctype html><body></body>', { runScripts: 'outside-only' })
-    window.eval(readFileSync('dist/nitro-framework.iife.min.js', 'utf8'))
-    useWindow(window)
-    check('default iife.min: global NitroFramework exists', typeof window.NitroFramework?.createApp === 'function')
-    runBasic(window.NitroFramework, window, 'default iife.min')
-}
-
 // core and the modules: separate files used together
 {
     const { window } = new JSDOM('<!doctype html><body></body>')
     useWindow(window)
     const core = await import('../dist/core.esm.min.js')
     const [basic, display, form, date, html, compile] = (
-        await Promise.all(['basic', 'display', 'form', 'date', 'html', 'compile'].map((m) => import(`../dist/${m}.esm.min.js`)))
+        await Promise.all(
+            ['basic', 'display', 'form', 'date', 'html', 'compile'].map((m) => import(`../dist/${m}.esm.min.js`)),
+        )
     ).map((m) => m.default)
 
     const bare = core.createApp()
     window.document.body.innerHTML = '<p id="p" nt-text="x">old</p>'
     bare.mount('#p', { x: 'new' })
     check('core.esm.min: no directive is registered', window.document.getElementById('p').textContent === 'old')
-    check('core.esm.min: but expressions work', bare._services.expressionService.evaluateExpression('a + 1', { a: 1 }) === 2)
+    check(
+        'core.esm.min: but expressions work',
+        bare._services.expressionService.evaluateExpression('a + 1', { a: 1 }) === 2,
+    )
 
     const app = core.createApp().use(basic).use(display).use(form).use(date).use(html).use(compile)
     window.document.body.innerHTML =
@@ -122,6 +130,35 @@ function runBasic(api, window, label) {
     check('modules together: html (nt-html is sanitized)', root.querySelector('.h').innerHTML === '<b>ok</b>')
     check('modules together: compile (nt-compile)', root.querySelector('.c em').textContent === 'compiled')
     check('modules together: basic (nt-for)', root.querySelectorAll('i').length === 2)
+}
+
+// the complete page of docs/getting-started.md works with the built classic script
+{
+    const text = readFileSync('docs/getting-started.md', 'utf8').replace(/\r\n/g, '\n')
+    const page = /```html\n(<!doctype html>[\s\S]*?<\/html>)\n```/.exec(text)
+    check('getting-started page: the complete page is in the docs', !!page)
+    if (page) {
+        const local = pathToFileURL(process.cwd() + '/dist/nitro-framework-full.iife.min.js').href
+        const html = page[1].replace(
+            /https:\/\/cdn\.jsdelivr\.net\/npm\/nitro-framework@[\d.]+\/dist\/nitro-framework-full\.iife\.min\.js/,
+            local,
+        )
+        check('getting-started page: the script address points at the full iife file', html !== page[1])
+        const { window } = new JSDOM(html, {
+            runScripts: 'dangerously',
+            resources: 'usable',
+            url: pathToFileURL(process.cwd() + '/').href,
+        })
+        await new Promise((resolve) => window.addEventListener('load', resolve))
+        const doc = window.document
+        check('getting-started page: shows the name', doc.querySelector('p').textContent === 'Hello Ana!')
+        check(
+            'getting-started page: lists the todos',
+            doc.querySelectorAll('li').length === 2 && doc.querySelector('li').className === 'done',
+        )
+        doc.querySelector('button').click()
+        check('getting-started page: the button adds a todo', doc.querySelectorAll('li').length === 3)
+    }
 }
 
 process.exit(failed ? 1 : 0)

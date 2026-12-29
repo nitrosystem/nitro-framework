@@ -2,6 +2,8 @@
 
 Services, directives and controllers receive what they need **by parameter name**.
 
+In the examples on this page, `app` is the object returned by `createApp()` (`import { createApp } from 'nitro-framework/core'`).
+
 ```js
 class OrderService {
     constructor(expressionService, dateService) { /* ... */ }

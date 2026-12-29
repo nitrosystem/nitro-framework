@@ -2,7 +2,20 @@
 
 Puts an HTML template from an expression into an element and then **runs the directives and `{{ }}` inside it**, using the current scope. Use it for templates that are stored as data (for example a template loaded from a server) and need data binding.
 
-**Module:** `nitro-framework/compile` (add it with `createApp().use(compile)`; also included in `nitro-framework/full`). It is a separate module on purpose: the HTML is not cleaned.
+## Setup
+
+`nt-compile` is in the `compile` module. Import it and install it with `use`, otherwise the attribute does nothing:
+
+```js
+import { createApp } from 'nitro-framework/core'
+import basic from 'nitro-framework/basic'
+import compile from 'nitro-framework/compile'
+
+const app = createApp().use(basic).use(compile)
+app.mount('#app', scope)
+```
+
+The directives inside the compiled HTML must be installed too: the example below uses `nt-text`, so it also installs `basic`. **`nt-compile` does not clean the HTML**, so use it only with templates you wrote. Without a bundler: load the full bundle (`dist/nitro-framework-full.iife.min.js`, then `NitroFramework.createApp()`) or the ES module files `dist/core.esm.min.js` and `dist/compile.esm.min.js` ([Modules](../guides/modules.md#browser-files-dist)).
 
 ## Syntax
 

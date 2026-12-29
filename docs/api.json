@@ -21,19 +21,22 @@
     "modules": "docs/guides/modules.md"
   },
   "usage": {
-    "default": "import { createApp } from 'nitro-framework'; const app = createApp(); app.mount('#app', scope)   // engine + basic directives",
-    "modules": "import { createApp } from 'nitro-framework'; import display from 'nitro-framework/display'; createApp().use(display).mount('#app', scope)",
+    "engine": "import { createApp } from 'nitro-framework/core'; import basic from 'nitro-framework/basic'; const app = createApp().use(basic); app.mount('#app', scope)",
+    "modules": "import { createApp } from 'nitro-framework/core'; import basic from 'nitro-framework/basic'; import display from 'nitro-framework/display'; createApp().use(basic).use(display).mount('#app', scope)",
     "everything": "import { createApp } from 'nitro-framework/full'",
-    "script": "<script src=\"dist/nitro-framework.iife.min.js\"></script> NitroFramework.createApp().mount('#app', scope)",
-    "browserGlobal": "NitroFramework (default and full bundles only)",
-    "rule": "A directive whose module is not installed does nothing."
+    "script": "<script src=\"dist/nitro-framework-full.iife.min.js\"></script> NitroFramework.createApp().mount('#app', scope)",
+    "browserGlobal": "NitroFramework (the full bundle only)",
+    "rules": [
+      "There is no default import: always import the engine from nitro-framework/core, then the modules the page needs.",
+      "A directive whose module is not installed does nothing."
+    ]
   },
   "directivePrefix": "nt-",
   "modules": [
     {
       "name": "core",
       "import": "nitro-framework/core",
-      "summary": "Engine only: NitroApp (reactivity, interpolation, DI, contexts) and ExpressionService. createApp() has no directive.",
+      "summary": "The engine only: NitroApp (reactivity, interpolation, DI, contexts) and ExpressionService. Always imported first; createApp() has no directive.",
       "directives": [],
       "services": [
         "expressionService"
@@ -43,7 +46,7 @@
     },
     {
       "name": "basic",
-      "import": "nitro-framework/basic (also the default nitro-framework entry)",
+      "import": "nitro-framework/basic",
       "summary": "The directives most pages need.",
       "directives": [
         "nt-text",
@@ -126,15 +129,6 @@
     }
   ],
   "entries": {
-    "nitro-framework": {
-      "createApp": "engine + basic",
-      "exports": [
-        "NitroApp",
-        "createApp",
-        "ExpressionService"
-      ],
-      "dist": "dist/nitro-framework.*"
-    },
     "nitro-framework/core": {
       "createApp": "engine only",
       "exports": [
@@ -209,6 +203,10 @@
         "BindCompile"
       ],
       "dist": "dist/compile.*"
+    },
+    "nitro-framework": {
+      "note": "There is no default import: importing it throws an error that lists the entries below.",
+      "exports": []
     }
   },
   "directives": [
@@ -239,7 +237,7 @@
       "notes": [],
       "doc": "docs/directives/nt-text.md",
       "module": "basic",
-      "import": "nitro-framework (default) or nitro-framework/basic"
+      "import": "nitro-framework/basic"
     },
     {
       "name": "nt-html",
@@ -370,7 +368,7 @@
       "notes": [],
       "doc": "docs/directives/nt-link.md",
       "module": "basic",
-      "import": "nitro-framework (default) or nitro-framework/basic"
+      "import": "nitro-framework/basic"
     },
     {
       "name": "nt-class",
@@ -386,7 +384,7 @@
       "notes": [],
       "doc": "docs/directives/nt-class.md",
       "module": "basic",
-      "import": "nitro-framework (default) or nitro-framework/basic"
+      "import": "nitro-framework/basic"
     },
     {
       "name": "nt-style",
@@ -450,7 +448,7 @@
       "notes": [],
       "doc": "docs/directives/nt-if.md",
       "module": "basic",
-      "import": "nitro-framework (default) or nitro-framework/basic"
+      "import": "nitro-framework/basic"
     },
     {
       "name": "nt-for",
@@ -469,7 +467,7 @@
       ],
       "doc": "docs/directives/nt-for.md",
       "module": "basic",
-      "import": "nitro-framework (default) or nitro-framework/basic"
+      "import": "nitro-framework/basic"
     },
     {
       "name": "nt-model",
@@ -485,7 +483,7 @@
       "notes": [],
       "doc": "docs/directives/nt-model.md",
       "module": "basic",
-      "import": "nitro-framework (default) or nitro-framework/basic"
+      "import": "nitro-framework/basic"
     },
     {
       "name": "nt-disabled",
@@ -549,7 +547,7 @@
       "notes": [],
       "doc": "docs/directives/nt-click.md",
       "module": "basic",
-      "import": "nitro-framework (default) or nitro-framework/basic"
+      "import": "nitro-framework/basic"
     },
     {
       "name": "nt-change",
@@ -565,7 +563,7 @@
       "notes": [],
       "doc": "docs/directives/nt-change.md",
       "module": "basic",
-      "import": "nitro-framework (default) or nitro-framework/basic"
+      "import": "nitro-framework/basic"
     }
   ],
   "attributesHandledByTheApp": [
@@ -889,7 +887,8 @@
     "(key, value) in object in nt-for",
     "built-in filters",
     "globalService / GlobalService (removed in 0.3.0)",
-    "a createApp() that contains every directive, other than nitro-framework/full",
-    "a Persian/Jalali calendar in the core"
+    "a Persian/Jalali calendar in the core",
+    "a default import: import ... from 'nitro-framework' (no subpath) throws",
+    "a createApp() that already contains directives, other than nitro-framework/full"
   ]
 }

@@ -24,7 +24,7 @@ Expressions are parsed by the framework; they are never passed to `eval` or `new
 
 `nt-compile` inserts HTML **and runs the directives in it** (`nt-click`, `nt-html trusted`, ...). Never feed it text that a user can influence.
 
-It lives in its own module (`nitro-framework/compile`) and is not part of the default entry. A page that does not import it does not contain it, which is the simplest way to be sure it cannot be used. The same goes for `nt-html` and the sanitizer: they exist only if `nitro-framework/html` is imported (or `nitro-framework/full`).
+It lives in its own module (`nitro-framework/compile`) and is never installed unless you import it. A page that does not import it does not contain it, which is the simplest way to be sure it cannot be used. The same goes for `nt-html` and the sanitizer: they exist only if `nitro-framework/html` is imported (or `nitro-framework/full`).
 
 ## Attributes
 

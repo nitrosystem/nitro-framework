@@ -8,7 +8,7 @@ globalThis.Node = dom.window.Node
 dom.window.Element.prototype.setHTMLUnsafe = function (h) {
     this.innerHTML = h
 }
-const { createApp } = await import('../src/index.js')
+const { createApp } = await import('../src/full.js')
 
 let pass = 0,
     fail = 0

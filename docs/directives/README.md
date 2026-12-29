@@ -1,6 +1,6 @@
 # Directives
 
-All built-in directives are attributes with the prefix `nt-`. They are split into [modules](../guides/modules.md): `basic` is in the default `nitro-framework` entry, the others are added with `use` (or take everything with `nitro-framework/full`). A directive whose module is not installed does nothing. A directive is used as an attribute on any element; extra attributes next to it are its options (`format="..."`, `listen="false"`, `trusted="true"`).
+All built-in directives are attributes with the prefix `nt-`. They are split into [modules](../guides/modules.md): every module, `basic` included, is imported and installed with `use` (or take everything with `nitro-framework/full`). A directive whose module is not installed does nothing. A directive is used as an attribute on any element; extra attributes next to it are its options (`format="..."`, `listen="false"`, `trusted="true"`).
 
 | Directive | Module | Purpose |
 | --- | --- | --- |

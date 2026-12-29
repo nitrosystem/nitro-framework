@@ -36,7 +36,7 @@ const fragment = app._services.htmlSanitizer.sanitize('<b onclick="x()">Hi</b><s
 The contract is one method: `sanitize(html)` returns a `DocumentFragment`, or a string that is already safe.
 
 ```js
-import { createApp } from 'nitro-framework'
+import { createApp } from 'nitro-framework/core'
 import html, { HtmlSanitizer } from 'nitro-framework/html'
 
 class MySanitizer extends HtmlSanitizer {

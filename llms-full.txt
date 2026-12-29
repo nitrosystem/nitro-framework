@@ -1,6 +1,6 @@
 # nitro-framework: complete documentation
 
-> Nitro Framework is a small reactive framework for HTML pages: `nt-*` directives (in optional modules: `basic` is the default, `display`, `form`, `date`, `html`, `compile` are imports), `{{ }}` interpolation, a safe expression language, dependency injection and automatic updates. AngularJS-like in feel, but a different engine: no `$scope`, no digest, no built-in filters. It is the client-side runtime of Business Engine. ES2020, zero dependencies.
+> Nitro Framework is a small reactive framework for HTML pages: `nt-*` directives (all in optional modules that you import: `basic`, `display`, `form`, `date`, `html`, `compile`; the engine is `nitro-framework/core`; there is no default import), `{{ }}` interpolation, a safe expression language, dependency injection and automatic updates. AngularJS-like in feel, but a different engine: no `$scope`, no digest, no built-in filters. It is the client-side runtime of Business Engine. ES2020, zero dependencies.
 
 Read the cheat sheet first (small), then the AI guide, then the page of the directive or concept in question. `docs/api.json` is the machine-readable reference (directives, options, services, functions, app methods, and `doesNotExist`). Pages on `main` describe the latest code; for a released version replace `main` with the tag (for example `v0.1.0`).
 
@@ -18,27 +18,28 @@ Nitro Framework is a reactive framework for HTML: `nt-*` attributes, `{{ }}` int
 ## Setup
 
 ```js
-import { createApp } from 'nitro-framework' // engine + the basic directives
-import display from 'nitro-framework/display' // optional modules, one import each
+import { createApp } from 'nitro-framework/core'   // the engine: import it first
+import basic from 'nitro-framework/basic'         // then the modules you need, one import each
+import display from 'nitro-framework/display'
 
 const scope = { user: { name: 'Ana' } } // any plain object
-const app = createApp().use(display)
+const app = createApp().use(basic).use(display)
 app.mount('#app', scope) // scans the element once; assign to scope properties to update the page
 ```
 
-Directives live in **modules**. The default entry has `basic`; add the others with `use`, or `import { createApp } from 'nitro-framework/full'` for all of them. A directive whose module is not installed does nothing.
+There is no default import: `nitro-framework` itself throws an error that says so. **Directives live in modules, and a directive whose module is not installed does nothing.** `import { createApp } from 'nitro-framework/full'` gives all modules at once.
 
 | Module (import `nitro-framework/<name>`) | Directives |
 | --- | --- |
-| `basic` (in the default entry) | `nt-text` `nt-link` `nt-class` `nt-if` `nt-for` `nt-model` `nt-click` `nt-change` |
+| `basic` | `nt-text` `nt-link` `nt-class` `nt-if` `nt-for` `nt-model` `nt-click` `nt-change` |
 | `display` | `nt-style` `nt-show` `nt-hide` |
 | `form` | `nt-disabled` `nt-readonly` `nt-maxlength` |
 | `date` | `nt-date` (and the expression function `date()`) |
 | `html` | `nt-html` |
 | `compile` | `nt-compile` |
-| `core` | no directive (engine only); `full` = everything |
+| `core` | the engine only (`createApp`, `NitroApp`, `ExpressionService`); `full` = engine + every module |
 
-Browser global instead of `import`: `NitroFramework.createApp()` (default and full bundles only).
+No bundler? Load `https://cdn.jsdelivr.net/npm/nitro-framework@0.3.0/dist/nitro-framework-full.iife.min.js` (all modules, global `NitroFramework`) and call `NitroFramework.createApp()`. A browser cannot `import 'nitro-framework'` by name without a bundler: import by URL.
 
 ## Rules (read these first)
 
@@ -176,8 +177,7 @@ Nitro Framework is a small **core** plus **optional modules**. You import only w
 
 | Import | Contains | gzip |
 | --- | --- | --- |
-| `nitro-framework` | engine + the `basic` directives (the default; enough for most pages) | about 11 KB |
-| `nitro-framework/core` | engine + `ExpressionService`, **no directive** | about 8 KB |
+| `nitro-framework/core` | the engine (`NitroApp`, `ExpressionService`): **always import this first**, it has no directive | about 8 KB |
 | `nitro-framework/basic` | `nt-text`, `nt-link`, `nt-class`, `nt-if`, `nt-for`, `nt-model`, `nt-click`, `nt-change` | about 3 KB |
 | `nitro-framework/display` | `nt-style`, `nt-show`, `nt-hide` | about 1.4 KB |
 | `nitro-framework/form` | `nt-disabled`, `nt-readonly`, `nt-maxlength` | about 1.1 KB |
@@ -190,21 +190,23 @@ The "engine" is `NitroApp` (reactivity, `{{ }}` interpolation, dependency inject
 
 ## Using them
 
+There is **no default import**: `import ... from 'nitro-framework'` (no subpath) throws an error that lists the entries. You always import the engine first, then each module the page needs:
+
 ```js
-import { createApp } from 'nitro-framework'           // engine + basic
+import { createApp } from 'nitro-framework/core'      // the engine: always first
+import basic from 'nitro-framework/basic'             // the directives most pages need
 import display from 'nitro-framework/display'
 import date from 'nitro-framework/date'
 
-const app = createApp().use(display).use(date)        // add the modules this page needs
+const app = createApp().use(basic).use(display).use(date)   // install what this page uses
 app.mount('#app', scope)
 ```
 
-- `createApp()` of `nitro-framework` and `nitro-framework/full` returns an app that already has the directives of that entry.
-- `createApp()` of `nitro-framework/core` returns an app with **no directive**: add modules with `use`.
+- `createApp()` of `nitro-framework/core` returns an app with **no directive**; `use` installs a module. `nitro-framework/full` is the same call with every module already installed.
 - A module's default export is its `install(app)` function: `app.use(module)`. `use` returns the app, so calls chain.
 - Each directive factory is also a named export (`import { BindIf } from 'nitro-framework/basic'`), so a bundler drops what you do not import.
 - A directive that is not installed is simply ignored: its attribute stays in the HTML and nothing happens. **If a directive does nothing, check that its module is installed.**
-- `date` needs an app that has the `expressionService` (every `createApp()` does).
+- `date` needs an app that has the `expressionService` (every `createApp()` has it).
 
 Which module has which directive: see the table in [Directives](../directives/README.md) (and `docs/api.json`, field `module`).
 
@@ -227,9 +229,9 @@ Every entry is also a separate file, so a page without a bundler downloads only 
 </script>
 ```
 
-- Do not mix a `core` file with the default or `full` file in one page: each of them contains its own engine. Use `core` + modules, or one of `nitro-framework` / `nitro-framework-full`.
+- Do not mix a `core` file with the `full` file in one page: each of them contains its own engine. Use `core` + modules, or `nitro-framework-full` alone.
 - Modules do not import the engine; they receive the app in `install(app)`, so any module file works with any engine file of the same version.
-- A classic `<script>` (global `NitroFramework`) exists for the default and the full bundle only. See [Build and distribution](distribution.md).
+- A classic `<script>` (global `NitroFramework`) exists for the full bundle only (`dist/nitro-framework-full.iife.min.js`). See [Build and distribution](distribution.md).
 
 ## Write your own module
 
@@ -256,6 +258,8 @@ The rules that keep the core clean: a module never changes the engine; it only c
 # Cheat sheet: services and the `app` API
 
 For people (and AI assistants) who write directives, components or services. One small page; each section links to the full page. For the directives themselves see [cheatsheet.md](cheatsheet.md).
+
+`app` below is what `createApp()` returns (`import { createApp } from 'nitro-framework/core'`; `nitro-framework/core` and `nitro-framework/full` work the same way).
 
 Services are asked for **by parameter name** (and `$inject`): `app`, `expressionService` (core), `dateService` (module `date`), `htmlSanitizer` (module `html`).
 
@@ -395,7 +399,7 @@ A small client-side framework: you write HTML with `nt-*` attributes and `{{ }}`
 9. `nt-model` gives **strings** for text and number inputs, a boolean for checkboxes.
 10. `nt-if` and `nt-show` take a condition. There is no `nt-else`; use a second element with the opposite condition.
 11. The core has no Persian/Jalali calendar and no router, HTTP client or form validation.
-12. **Directives live in modules.** `import { createApp } from 'nitro-framework'` has only the `basic` directives (`nt-text`, `nt-link`, `nt-class`, `nt-if`, `nt-for`, `nt-model`, `nt-click`, `nt-change`). For `nt-style`/`nt-show`/`nt-hide` add `nitro-framework/display`, for `nt-disabled`/`nt-readonly`/`nt-maxlength` add `nitro-framework/form`, for `nt-date` add `nitro-framework/date`, for `nt-html` add `nitro-framework/html`, for `nt-compile` add `nitro-framework/compile` (`createApp().use(display)`), or take everything from `nitro-framework/full`. Always tell the user which import their answer needs. See [Modules](guides/modules.md).
+12. **There is no default import, and directives live in modules.** Always start with `import { createApp } from 'nitro-framework/core'` and install the modules the page needs with `use`: `basic` (`nt-text`, `nt-link`, `nt-class`, `nt-if`, `nt-for`, `nt-model`, `nt-click`, `nt-change`), and for `nt-style`/`nt-show`/`nt-hide` `nitro-framework/display`, for `nt-disabled`/`nt-readonly`/`nt-maxlength` add `nitro-framework/form`, for `nt-date` add `nitro-framework/date`, for `nt-html` add `nitro-framework/html`, for `nt-compile` add `nitro-framework/compile` (`createApp().use(basic).use(display)`), or take everything from `nitro-framework/full`. `import ... from 'nitro-framework'` (no subpath) throws an error. Always tell the user which import their answer needs. See [Modules](guides/modules.md).
 13. There is no `globalService` (removed in 0.3.0) and no `GlobalService` export.
 
 ## Which directive for which need
@@ -443,10 +447,11 @@ A small client-side framework: you write HTML with `nt-*` attributes and `{{ }}`
 ```
 
 ```js
-import { createApp } from 'nitro-framework' // every directive of this example is in the default entry (basic)
+import { createApp } from 'nitro-framework/core'
+import basic from 'nitro-framework/basic' // every directive of this example is in the basic module
 
 const scope = { query: '', results: [] }
-const app = createApp()
+const app = createApp().use(basic)
 app.mount('#app', scope)
 
 // later: assign to change the page
@@ -466,7 +471,7 @@ Say what you checked and what you could not confirm, and link the page. A short 
 
 # Nitro Framework documentation
 
-Nitro Framework is a small reactive framework for HTML pages: directives (`nt-*` attributes), `{{ }}` interpolation, a safe expression language, dependency injection and automatic updates when your data changes. It reads like AngularJS 1.x but it is a different, much smaller engine (the core is about 8 KB gzipped, the default import about 11 KB, optional modules on top; no dependencies, no build step). It is the client-side runtime of Business Engine.
+Nitro Framework is a small reactive framework for HTML pages: directives (`nt-*` attributes), `{{ }}` interpolation, a safe expression language, dependency injection and automatic updates when your data changes. It reads like AngularJS 1.x but it is a different, much smaller engine (the core is about 8 KB gzipped; you import it and add only the optional modules a page needs; no dependencies, no build step). It is the client-side runtime of Business Engine.
 
 **Status:** version 0.3.0 (pre-1.0, the API may still change).
 
@@ -479,6 +484,7 @@ Nitro Framework is a small reactive framework for HTML pages: directives (`nt-*`
 | Know what an expression can contain | [Expressions](reference/expressions.md) |
 | Understand updates and what is detected | [Reactivity](concepts/reactivity.md) |
 | Choose imports and keep a page small | [Modules](guides/modules.md) |
+| Fix something that does not work | [Troubleshooting](guides/troubleshooting.md) |
 | Add your own directive, filter or service | [Extending](guides/extending.md), [Writing directives](guides/writing-directives.md), [Writing components](guides/writing-components.md) |
 | Convert AngularJS code | [Coming from AngularJS](guides/from-angularjs.md) |
 | Answer users as an AI assistant | [AI guide](ai-guide.md) |
@@ -501,6 +507,7 @@ Nitro Framework is a small reactive framework for HTML pages: directives (`nt-*`
 ## Guides
 
 - [Modules and imports](guides/modules.md)
+- [Troubleshooting](guides/troubleshooting.md)
 - [Extending the framework](guides/extending.md)
 - [Writing directives](guides/writing-directives.md)
 - [Writing components](guides/writing-components.md)
@@ -533,50 +540,88 @@ Every example in these pages (Template / Scope / Result) is executed by the test
 
 # Getting started
 
-## Install
+## 1. Load the framework
+
+Choose one way.
+
+**A. A classic script: no build step, no npm.** Add one `<script>` tag. It creates the global `NitroFramework`.
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/nitro-framework@0.3.0/dist/nitro-framework-full.iife.min.js"></script>
+```
+
+This file contains the engine and every module (about 16 KB gzipped), so every directive works at once. (That address works once the version is published on npm. You can also copy `dist/nitro-framework-full.iife.min.js` from the package and load it from your own server.)
+
+**B. ES modules: no build step, no npm.** A browser cannot resolve a bare package name without a bundler, so import the engine and each module you need by URL:
+
+```html
+<script type="module">
+    import { createApp } from 'https://cdn.jsdelivr.net/npm/nitro-framework@0.3.0/dist/core.esm.min.js'
+    import basic from 'https://cdn.jsdelivr.net/npm/nitro-framework@0.3.0/dist/basic.esm.min.js'
+
+    const app = createApp().use(basic)
+</script>
+```
+
+**C. npm and a bundler** (Vite, webpack, esbuild ...):
 
 ```bash
 npm install nitro-framework
 ```
 
-Or use files from `dist/` directly (no build step): see [Build and distribution](guides/distribution.md). The default import is small (about 11 KB gzipped); extra directives are separate imports ([Modules](guides/modules.md)).
+```js
+import { createApp } from 'nitro-framework/core' // the engine (about 8 KB gzipped)
+import basic from 'nitro-framework/basic'         // nt-text, nt-if, nt-for, nt-model, nt-click, ...
 
-## The smallest page
+const app = createApp().use(basic)
+```
+
+There is no default import: you always import the engine from `nitro-framework/core` and then the modules you need ([step 3](#3-choose-the-directives)). Every page pays only for what it imports.
+
+## 2. The smallest page
+
+A complete file. Open it in a browser (the script is after the `<div>` because the element must exist when `mount` runs).
 
 ```html
-<div id="app">
-    <input nt-model="name">
-    <p>Hello {{ name }}!</p>
+<!doctype html>
+<html>
+    <body>
+        <div id="app">
+            <input nt-model="name">
+            <p>Hello {{ name }}!</p>
 
-    <ul>
-        <li nt-for="todo in todos track by todo.id" nt-class="{'done': todo.done}">{{ todo.title }}</li>
-    </ul>
+            <ul>
+                <li nt-for="todo in todos track by todo.id" nt-class="{'done': todo.done}">{{ todo.title }}</li>
+            </ul>
 
-    <button nt-click="add('New task')">Add</button>
-</div>
+            <button nt-click="add('New task')">Add</button>
+        </div>
 
-<script type="module">
-    import { createApp } from 'nitro-framework'
+        <script src="https://cdn.jsdelivr.net/npm/nitro-framework@0.3.0/dist/nitro-framework-full.iife.min.js"></script>
+        <script>
+            const scope = {
+                name: 'Ana',
+                todos: [
+                    { id: 1, title: 'Write docs', done: true },
+                    { id: 2, title: 'Ship it', done: false },
+                ],
+                add(title) {
+                    this.todos.push({ id: this.todos.length + 1, title, done: false })
+                },
+            }
 
-    const scope = {
-        name: 'Ana',
-        todos: [
-            { id: 1, title: 'Write docs', done: true },
-            { id: 2, title: 'Ship it', done: false },
-        ],
-        add(title) {
-            this.todos.push({ id: this.todos.length + 1, title, done: false })
-        },
-    }
-
-    const app = createApp()
-    app.mount('#app', scope)
-</script>
+            const app = NitroFramework.createApp()
+            app.mount('#app', scope)
+        </script>
+    </body>
+</html>
 ```
+
+With npm, the last lines are `import { createApp } from 'nitro-framework/core'`, `import basic from 'nitro-framework/basic'` and `const app = createApp().use(basic)`; the rest is the same.
 
 What happens:
 
-1. `createApp()` makes an app with the engine and the `basic` directives (the ones used here). Other directives are optional [modules](guides/modules.md): `createApp().use(display)`.
+1. `createApp()` makes an app with the engine. In the page above the full file has already installed every module; with npm you install the ones you need: `createApp().use(basic)` ([modules](guides/modules.md)).
 2. `app.mount('#app', scope)` scans the element once. Directives and `{{ }}` start listening to the properties they use.
 3. Changing the data (`scope.name = 'Bo'`, `scope.todos.push(...)`) updates the page. No other call is needed.
 
@@ -639,10 +684,37 @@ host.querySelector('button').click()
 <button>Add</button>
 ```
 
+## 3. Choose the directives
+
+Every directive is in a **module** that you import and install with `use`, or it does nothing. The `basic` module has `nt-text`, `nt-link`, `nt-class`, `nt-if`, `nt-for`, `nt-model`, `nt-click` and `nt-change`; the others are optional:
+
+```js
+import { createApp } from 'nitro-framework/core'
+import basic from 'nitro-framework/basic'
+import display from 'nitro-framework/display' // nt-style, nt-show, nt-hide
+import date from 'nitro-framework/date'       // nt-date and date()
+
+const app = createApp().use(basic).use(display).use(date)
+```
+
+Which import has which directive: [Modules](guides/modules.md). If something does not work: [Troubleshooting](guides/troubleshooting.md).
+
+## Words used in these docs
+
+| Word | Meaning |
+| --- | --- |
+| **scope** | The plain JavaScript object you pass to `mount`. The page reads and shows its properties. |
+| **expression** | The small language inside `{{ }}` and in directive values (`user.name`, `price * qty`, `a ? b : c`). Not JavaScript. [Expressions](reference/expressions.md) |
+| **directive** | An attribute that starts with `nt-` and tells an element what to do. [Directives](directives/README.md) |
+| **module** | A group of directives (and the services they need) that you import and install with `use`. [Modules](guides/modules.md) |
+| **mount** | Scan an element once, so its directives and `{{ }}` start following the scope. |
+| **context** | What `mount` returns: it owns the listeners of that mounted element and can be destroyed. [Lifecycle](concepts/app-and-lifecycle.md) |
+| **service** | One cohesive capability that your code or directives ask for by name (`expressionService`, `dateService`, `htmlSanitizer`). |
+
 ## Next
 
 1. [Interpolation](concepts/interpolation.md) and [Expressions](reference/expressions.md): what you can write in `{{ }}`.
-2. [Directives](directives/README.md): the 17 built-in `nt-*` attributes.
+2. [Directives](directives/README.md): the 17 built-in `nt-*` attributes, each with its setup.
 3. [Reactivity](concepts/reactivity.md): what is detected and what is not.
 4. [Extending](guides/extending.md): your own functions, filters, services and directives.
 5. [Modules and imports](guides/modules.md): which import has which directive, and how to keep a page small.
@@ -653,7 +725,7 @@ host.querySelector('button').click()
 
 # Directives
 
-All built-in directives are attributes with the prefix `nt-`. They are split into [modules](../guides/modules.md): `basic` is in the default `nitro-framework` entry, the others are added with `use` (or take everything with `nitro-framework/full`). A directive whose module is not installed does nothing. A directive is used as an attribute on any element; extra attributes next to it are its options (`format="..."`, `listen="false"`, `trusted="true"`).
+All built-in directives are attributes with the prefix `nt-`. They are split into [modules](../guides/modules.md): every module, `basic` included, is imported and installed with `use` (or take everything with `nitro-framework/full`). A directive whose module is not installed does nothing. A directive is used as an attribute on any element; extra attributes next to it are its options (`format="..."`, `listen="false"`, `trusted="true"`).
 
 | Directive | Module | Purpose |
 | --- | --- | --- |
@@ -688,7 +760,19 @@ Two more attributes are handled by the app itself (they are not directives): `nt
 
 Sets the text of an element from an expression. The text is inserted as plain text (never as HTML) and is updated when the data changes.
 
-**Module:** `basic`, included in the default `nitro-framework` entry and in `nitro-framework/full`.
+## Setup
+
+`nt-text` is in the `basic` module. Import it and install it with `use`, otherwise the attribute does nothing:
+
+```js
+import { createApp } from 'nitro-framework/core'
+import basic from 'nitro-framework/basic'
+
+const app = createApp().use(basic)
+app.mount('#app', scope)
+```
+
+Without a bundler: load the full bundle (`dist/nitro-framework-full.iife.min.js`, then `NitroFramework.createApp()`) or the ES module files `dist/core.esm.min.js` and `dist/basic.esm.min.js` ([Modules](../guides/modules.md#browser-files-dist)).
 
 ## Syntax
 
@@ -758,7 +842,19 @@ scope.user.name = 'Bo'
 
 Puts HTML from an expression into an element. The HTML is cleaned by the [HtmlSanitizer service](../services/html-sanitizer-service.md) first, so content that comes from users cannot run scripts.
 
-**Module:** `nitro-framework/html` (add it with `createApp().use(html)`; also included in `nitro-framework/full`).
+## Setup
+
+`nt-html` is in the `html` module. Import it and install it with `use`, otherwise the attribute does nothing:
+
+```js
+import { createApp } from 'nitro-framework/core'
+import html from 'nitro-framework/html'
+
+const app = createApp().use(html)
+app.mount('#app', scope)
+```
+
+The `html` module also registers the `htmlSanitizer` service that cleans the HTML ([HtmlSanitizer](../services/html-sanitizer-service.md)). Without a bundler: load the full bundle (`dist/nitro-framework-full.iife.min.js`, then `NitroFramework.createApp()`) or the ES module files `dist/core.esm.min.js` and `dist/html.esm.min.js` ([Modules](../guides/modules.md#browser-files-dist)).
 
 ## Syntax
 
@@ -780,7 +876,7 @@ Puts HTML from an expression into an element. The HTML is cleaned by the [HtmlSa
 - A value that is not a string is converted with `JSON.stringify` and shown as text.
 - `trusted` counts only when it is written in the template. `trusted="{{ flag }}"` is ignored (the content stays cleaned), so data can never switch the cleaning off.
 - The inserted HTML is **not compiled**: `nt-*` attributes and `{{ }}` inside it do nothing (the sanitizer removes `nt-*` attributes). To run directives inside the HTML use [nt-compile](nt-compile.md) with a template you trust.
-- If no `htmlSanitizer` service is registered and `trusted="true"` is not set, the directive throws an error instead of rendering unclean HTML. `createApp()` registers the default sanitizer.
+- If no `htmlSanitizer` service is registered and `trusted="true"` is not set, the directive throws an error instead of rendering unclean HTML. Installing the `html` module registers the default sanitizer.
 
 ## Example
 
@@ -836,7 +932,20 @@ Puts HTML from an expression into an element. The HTML is cleaned by the [HtmlSa
 
 Puts an HTML template from an expression into an element and then **runs the directives and `{{ }}` inside it**, using the current scope. Use it for templates that are stored as data (for example a template loaded from a server) and need data binding.
 
-**Module:** `nitro-framework/compile` (add it with `createApp().use(compile)`; also included in `nitro-framework/full`). It is a separate module on purpose: the HTML is not cleaned.
+## Setup
+
+`nt-compile` is in the `compile` module. Import it and install it with `use`, otherwise the attribute does nothing:
+
+```js
+import { createApp } from 'nitro-framework/core'
+import basic from 'nitro-framework/basic'
+import compile from 'nitro-framework/compile'
+
+const app = createApp().use(basic).use(compile)
+app.mount('#app', scope)
+```
+
+The directives inside the compiled HTML must be installed too: the example below uses `nt-text`, so it also installs `basic`. **`nt-compile` does not clean the HTML**, so use it only with templates you wrote. Without a bundler: load the full bundle (`dist/nitro-framework-full.iife.min.js`, then `NitroFramework.createApp()`) or the ES module files `dist/core.esm.min.js` and `dist/compile.esm.min.js` ([Modules](../guides/modules.md#browser-files-dist)).
 
 ## Syntax
 
@@ -896,7 +1005,19 @@ Puts an HTML template from an expression into an element and then **runs the dir
 
 Shows a date in the element, formatted. Works with the [DateService](../services/date-service.md).
 
-**Module:** `nitro-framework/date` (add it with `createApp().use(date)`; also included in `nitro-framework/full`).
+## Setup
+
+`nt-date` is in the `date` module. Import it and install it with `use`, otherwise the attribute does nothing:
+
+```js
+import { createApp } from 'nitro-framework/core'
+import date from 'nitro-framework/date'
+
+const app = createApp().use(date)
+app.mount('#app', scope)
+```
+
+The `date` module also registers `dateService` and the expression function `date()`. Without a bundler: load the full bundle (`dist/nitro-framework-full.iife.min.js`, then `NitroFramework.createApp()`) or the ES module files `dist/core.esm.min.js` and `dist/date.esm.min.js` ([Modules](../guides/modules.md#browser-files-dist)).
 
 ## Syntax
 
@@ -956,7 +1077,19 @@ The expression gives a `Date`, a number of milliseconds, or text such as `2026-1
 
 Sets the `href` of an element.
 
-**Module:** `basic`, included in the default `nitro-framework` entry and in `nitro-framework/full`.
+## Setup
+
+`nt-link` is in the `basic` module. Import it and install it with `use`, otherwise the attribute does nothing:
+
+```js
+import { createApp } from 'nitro-framework/core'
+import basic from 'nitro-framework/basic'
+
+const app = createApp().use(basic)
+app.mount('#app', scope)
+```
+
+Without a bundler: load the full bundle (`dist/nitro-framework-full.iife.min.js`, then `NitroFramework.createApp()`) or the ES module files `dist/core.esm.min.js` and `dist/basic.esm.min.js` ([Modules](../guides/modules.md#browser-files-dist)).
 
 ## Syntax
 
@@ -1037,7 +1170,19 @@ scope.row.Id = 10
 
 Adds or removes CSS classes depending on conditions.
 
-**Module:** `basic`, included in the default `nitro-framework` entry and in `nitro-framework/full`.
+## Setup
+
+`nt-class` is in the `basic` module. Import it and install it with `use`, otherwise the attribute does nothing:
+
+```js
+import { createApp } from 'nitro-framework/core'
+import basic from 'nitro-framework/basic'
+
+const app = createApp().use(basic)
+app.mount('#app', scope)
+```
+
+Without a bundler: load the full bundle (`dist/nitro-framework-full.iife.min.js`, then `NitroFramework.createApp()`) or the ES module files `dist/core.esm.min.js` and `dist/basic.esm.min.js` ([Modules](../guides/modules.md#browser-files-dist)).
 
 ## Syntax
 
@@ -1107,7 +1252,19 @@ scope.hasError = true
 
 Sets inline CSS properties from expressions.
 
-**Module:** `nitro-framework/display` (add it with `createApp().use(display)`; also included in `nitro-framework/full`).
+## Setup
+
+`nt-style` is in the `display` module. Import it and install it with `use`, otherwise the attribute does nothing:
+
+```js
+import { createApp } from 'nitro-framework/core'
+import display from 'nitro-framework/display'
+
+const app = createApp().use(display)
+app.mount('#app', scope)
+```
+
+Without a bundler: load the full bundle (`dist/nitro-framework-full.iife.min.js`, then `NitroFramework.createApp()`) or the ES module files `dist/core.esm.min.js` and `dist/display.esm.min.js` ([Modules](../guides/modules.md#browser-files-dist)).
 
 ## Syntax
 
@@ -1176,7 +1333,19 @@ scope.isOn = true
 
 Shows the element when the condition is true and hides it (`display: none`) when it is false. The element stays in the page.
 
-**Module:** `nitro-framework/display` (add it with `createApp().use(display)`; also included in `nitro-framework/full`).
+## Setup
+
+`nt-show` is in the `display` module. Import it and install it with `use`, otherwise the attribute does nothing:
+
+```js
+import { createApp } from 'nitro-framework/core'
+import display from 'nitro-framework/display'
+
+const app = createApp().use(display)
+app.mount('#app', scope)
+```
+
+Without a bundler: load the full bundle (`dist/nitro-framework-full.iife.min.js`, then `NitroFramework.createApp()`) or the ES module files `dist/core.esm.min.js` and `dist/display.esm.min.js` ([Modules](../guides/modules.md#browser-files-dist)).
 
 ## Syntax
 
@@ -1233,7 +1402,19 @@ scope.open = true
 
 The opposite of [nt-show](nt-show.md): hides the element (`display: none`) when the condition is true.
 
-**Module:** `nitro-framework/display` (add it with `createApp().use(display)`; also included in `nitro-framework/full`).
+## Setup
+
+`nt-hide` is in the `display` module. Import it and install it with `use`, otherwise the attribute does nothing:
+
+```js
+import { createApp } from 'nitro-framework/core'
+import display from 'nitro-framework/display'
+
+const app = createApp().use(display)
+app.mount('#app', scope)
+```
+
+Without a bundler: load the full bundle (`dist/nitro-framework-full.iife.min.js`, then `NitroFramework.createApp()`) or the ES module files `dist/core.esm.min.js` and `dist/display.esm.min.js` ([Modules](../guides/modules.md#browser-files-dist)).
 
 ## Syntax
 
@@ -1289,7 +1470,19 @@ scope.loading = false
 
 Keeps the element in the page only while the condition is true. When it is false the element is removed from the DOM (a comment marks its place).
 
-**Module:** `basic`, included in the default `nitro-framework` entry and in `nitro-framework/full`.
+## Setup
+
+`nt-if` is in the `basic` module. Import it and install it with `use`, otherwise the attribute does nothing:
+
+```js
+import { createApp } from 'nitro-framework/core'
+import basic from 'nitro-framework/basic'
+
+const app = createApp().use(basic)
+app.mount('#app', scope)
+```
+
+Without a bundler: load the full bundle (`dist/nitro-framework-full.iife.min.js`, then `NitroFramework.createApp()`) or the ES module files `dist/core.esm.min.js` and `dist/basic.esm.min.js` ([Modules](../guides/modules.md#browser-files-dist)).
 
 ## Syntax
 
@@ -1354,7 +1547,19 @@ scope.user.isAdmin = true
 
 Repeats the element for every item of a list.
 
-**Module:** `basic`, included in the default `nitro-framework` entry and in `nitro-framework/full`.
+## Setup
+
+`nt-for` is in the `basic` module. Import it and install it with `use`, otherwise the attribute does nothing:
+
+```js
+import { createApp } from 'nitro-framework/core'
+import basic from 'nitro-framework/basic'
+
+const app = createApp().use(basic)
+app.mount('#app', scope)
+```
+
+Without a bundler: load the full bundle (`dist/nitro-framework-full.iife.min.js`, then `NitroFramework.createApp()`) or the ES module files `dist/core.esm.min.js` and `dist/basic.esm.min.js` ([Modules](../guides/modules.md#browser-files-dist)).
 
 ## Syntax
 
@@ -1460,7 +1665,19 @@ scope.items.push({ Id: 3, name: 'C' })
 
 Two-way binding between a form control and a property of the scope.
 
-**Module:** `basic`, included in the default `nitro-framework` entry and in `nitro-framework/full`.
+## Setup
+
+`nt-model` is in the `basic` module. Import it and install it with `use`, otherwise the attribute does nothing:
+
+```js
+import { createApp } from 'nitro-framework/core'
+import basic from 'nitro-framework/basic'
+
+const app = createApp().use(basic)
+app.mount('#app', scope)
+```
+
+Without a bundler: load the full bundle (`dist/nitro-framework-full.iife.min.js`, then `NitroFramework.createApp()`) or the ES module files `dist/core.esm.min.js` and `dist/basic.esm.min.js` ([Modules](../guides/modules.md#browser-files-dist)).
 
 ## Syntax
 
@@ -1570,7 +1787,19 @@ host.querySelector('input').click()
 
 Sets the `disabled` property of an element from a condition.
 
-**Module:** `nitro-framework/form` (add it with `createApp().use(form)`; also included in `nitro-framework/full`).
+## Setup
+
+`nt-disabled` is in the `form` module. Import it and install it with `use`, otherwise the attribute does nothing:
+
+```js
+import { createApp } from 'nitro-framework/core'
+import form from 'nitro-framework/form'
+
+const app = createApp().use(form)
+app.mount('#app', scope)
+```
+
+Without a bundler: load the full bundle (`dist/nitro-framework-full.iife.min.js`, then `NitroFramework.createApp()`) or the ES module files `dist/core.esm.min.js` and `dist/form.esm.min.js` ([Modules](../guides/modules.md#browser-files-dist)).
 
 ## Syntax
 
@@ -1627,7 +1856,19 @@ scope.busy = false
 
 Adds the `readonly` attribute to an input from a condition.
 
-**Module:** `nitro-framework/form` (add it with `createApp().use(form)`; also included in `nitro-framework/full`).
+## Setup
+
+`nt-readonly` is in the `form` module. Import it and install it with `use`, otherwise the attribute does nothing:
+
+```js
+import { createApp } from 'nitro-framework/core'
+import form from 'nitro-framework/form'
+
+const app = createApp().use(form)
+app.mount('#app', scope)
+```
+
+Without a bundler: load the full bundle (`dist/nitro-framework-full.iife.min.js`, then `NitroFramework.createApp()`) or the ES module files `dist/core.esm.min.js` and `dist/form.esm.min.js` ([Modules](../guides/modules.md#browser-files-dist)).
 
 ## Syntax
 
@@ -1683,7 +1924,19 @@ scope.locked = false
 
 Limits the number of characters of a text `input` or `textarea`, with a limit that can come from data.
 
-**Module:** `nitro-framework/form` (add it with `createApp().use(form)`; also included in `nitro-framework/full`).
+## Setup
+
+`nt-maxlength` is in the `form` module. Import it and install it with `use`, otherwise the attribute does nothing:
+
+```js
+import { createApp } from 'nitro-framework/core'
+import form from 'nitro-framework/form'
+
+const app = createApp().use(form)
+app.mount('#app', scope)
+```
+
+Without a bundler: load the full bundle (`dist/nitro-framework-full.iife.min.js`, then `NitroFramework.createApp()`) or the ES module files `dist/core.esm.min.js` and `dist/form.esm.min.js` ([Modules](../guides/modules.md#browser-files-dist)).
 
 ## Syntax
 
@@ -1744,7 +1997,19 @@ scope.limit = 8
 
 Calls a function from the scope when the element is clicked.
 
-**Module:** `basic`, included in the default `nitro-framework` entry and in `nitro-framework/full`.
+## Setup
+
+`nt-click` is in the `basic` module. Import it and install it with `use`, otherwise the attribute does nothing:
+
+```js
+import { createApp } from 'nitro-framework/core'
+import basic from 'nitro-framework/basic'
+
+const app = createApp().use(basic)
+app.mount('#app', scope)
+```
+
+Without a bundler: load the full bundle (`dist/nitro-framework-full.iife.min.js`, then `NitroFramework.createApp()`) or the ES module files `dist/core.esm.min.js` and `dist/basic.esm.min.js` ([Modules](../guides/modules.md#browser-files-dist)).
 
 ## Syntax
 
@@ -1814,7 +2079,19 @@ host.querySelector('button').click()
 
 Calls a function from the scope when the element fires the `change` event (a checkbox or radio is toggled, a select value changes, an input loses focus after an edit).
 
-**Module:** `basic`, included in the default `nitro-framework` entry and in `nitro-framework/full`.
+## Setup
+
+`nt-change` is in the `basic` module. Import it and install it with `use`, otherwise the attribute does nothing:
+
+```js
+import { createApp } from 'nitro-framework/core'
+import basic from 'nitro-framework/basic'
+
+const app = createApp().use(basic)
+app.mount('#app', scope)
+```
+
+Without a bundler: load the full bundle (`dist/nitro-framework-full.iife.min.js`, then `NitroFramework.createApp()`) or the ES module files `dist/core.esm.min.js` and `dist/basic.esm.min.js` ([Modules](../guides/modules.md#browser-files-dist)).
 
 ## Syntax
 
@@ -1870,6 +2147,8 @@ host.querySelector('input').click()
 # Reactivity
 
 Nitro Framework updates the page when your data changes. There is no digest cycle, no `$apply` and no `$watch(..., true)`.
+
+In the examples on this page, `app` is the object returned by `createApp()` (`import { createApp } from 'nitro-framework/core'`).
 
 ## How it works
 
@@ -2006,10 +2285,10 @@ A `::` inside a text that also has other `{{ }}` is re-evaluated whenever the ot
 
 ## The app
 
-`createApp()` returns a `NitroApp` that has the `expressionService` and the directives of the entry you imported it from: `nitro-framework` gives the `basic` directives, `nitro-framework/core` none, `nitro-framework/full` all of them ([Modules](../guides/modules.md)). `NitroApp` alone is empty (it needs an `expressionService`); `createApp()` is what you normally use.
+`createApp()` returns a `NitroApp` that has the `expressionService` and no directive when it comes from `nitro-framework/core`; you install directives with `use` ([Modules](../guides/modules.md)). `nitro-framework/full` returns an app with every module already installed. `NitroApp` alone is empty (it needs an `expressionService`); `createApp()` is what you normally use.
 
 ```js
-import { createApp } from 'nitro-framework'
+import { createApp } from 'nitro-framework/core'
 
 const app = createApp()
 const view = app.mount('#app', { user: { name: 'Ana' } })
@@ -2068,6 +2347,8 @@ Listeners are per context. A listener that throws is logged and the others still
 # Components
 
 A component is a **controller class with its own context**: one instance per element, destroyed together with its parent. There is no template language for components; the host code decides what to do with the element.
+
+In the examples on this page, `app` is the object returned by `createApp()` (`import { createApp } from 'nitro-framework/core'`).
 
 ## Register and create
 
@@ -2150,6 +2431,8 @@ view.mount(element, view.controller) // <button nt-click="inc()">+</button> <b>{
 
 Services, directives and controllers receive what they need **by parameter name**.
 
+In the examples on this page, `app` is the object returned by `createApp()` (`import { createApp } from 'nitro-framework/core'`).
+
 ```js
 class OrderService {
     constructor(expressionService, dateService) { /* ... */ }
@@ -2194,6 +2477,8 @@ app.create(GridController, { element, field }) // constructor(element, field, ex
 # Expressions
 
 An **expression** is the small language used inside `{{ }}`, `nt-if`, `nt-show`, `nt-text`, `nt-for` (the list), `nt-click` arguments and every other place that takes a value. It is **not JavaScript**: it is a safe subset that is parsed and evaluated by the `ExpressionService`. Nothing is passed to `eval` or `new Function`.
+
+In the examples on this page, `app` is the object returned by `createApp()` (`import { createApp } from 'nitro-framework/core'`).
 
 ## What you can write
 
@@ -2283,7 +2568,7 @@ app.filter('upper', (value, args) => String(value).toUpperCase() + (args[0] ?? '
 
 # NitroApp API
 
-`createApp()` (from `nitro-framework`, `nitro-framework/core` or `nitro-framework/full`) returns a `NitroApp`. A **context** (returned by `mount`, `spawn` and `createIsolatedContext`) has the same methods; methods that touch listeners act on that context only.
+`createApp()` (from `nitro-framework/core` or `nitro-framework/full`) returns a `NitroApp`. A **context** (returned by `mount`, `spawn` and `createIsolatedContext`) has the same methods; methods that touch listeners act on that context only.
 
 ## Registering parts
 
@@ -2363,7 +2648,7 @@ app.mount('#app', scope, { controller, context })
 
 | Import | Names |
 | --- | --- |
-| `nitro-framework` | `createApp` (engine + basic), `NitroApp`, `ExpressionService` |
+| `nitro-framework` | nothing: there is no default import, importing it throws an error that lists the entries |
 | `nitro-framework/core` | `createApp` (engine only), `NitroApp`, `ExpressionService` |
 | `nitro-framework/full` | `createApp` (everything), `NitroApp`, `ExpressionService`, `DateService`, `HtmlSanitizer` |
 | `nitro-framework/basic` | default `install(app)`; `BindText`, `BindLink`, `BindClass`, `BindIf`, `BindFor`, `BindModel`, `BindClick`, `BindChange` |
@@ -2385,6 +2670,8 @@ Browser files for every entry are in `dist/`. See [Modules](../guides/modules.md
 # ExpressionService
 
 Parses and evaluates [expressions](../reference/expressions.md). Registered as `expressionService`. Directives use it for every value; you use it to evaluate an expression text against your own data.
+
+In the examples on this page, `app` is the object returned by `createApp()` (`import { createApp } from 'nitro-framework/core'`).
 
 ## Methods
 
@@ -2450,7 +2737,7 @@ Parsing and formatting of dates, with no external library. It also registers the
 **Module:** `nitro-framework/date`. `createApp().use(date)` registers `dateService`, the directive [nt-date](../directives/nt-date.md) and the function `date()` (it needs the `expressionService`, which every `createApp()` has). Also included in `nitro-framework/full`.
 
 ```js
-import { createApp } from 'nitro-framework'
+import { createApp } from 'nitro-framework/core'
 import date from 'nitro-framework/date'
 
 const app = createApp().use(date)
@@ -2546,7 +2833,7 @@ const fragment = app._services.htmlSanitizer.sanitize('<b onclick="x()">Hi</b><s
 The contract is one method: `sanitize(html)` returns a `DocumentFragment`, or a string that is already safe.
 
 ```js
-import { createApp } from 'nitro-framework'
+import { createApp } from 'nitro-framework/core'
 import html, { HtmlSanitizer } from 'nitro-framework/html'
 
 class MySanitizer extends HtmlSanitizer {
@@ -2694,6 +2981,14 @@ See [DateService](../services/date-service.md) for the shape of a calendar.
 A directive is a function that returns an object. The framework calls `compile` once for every element that has the directive's attribute. Everything the built-in `nt-*` directives do is available to yours.
 
 For the short version see [Extending](extending.md). This page is the complete recipe.
+
+In every example, `app` is what `createApp()` returns (the directive and component examples work with any entry; `nt-show` and similar are only needed where a page uses them):
+
+```js
+import { createApp } from 'nitro-framework/core'
+
+const app = createApp()
+```
 
 ## The contract
 
@@ -2946,6 +3241,14 @@ With `doctor.photo = 'xxx.jpg'` the result is `<img src="/thumbnail?file=xxx.jpg
 
 A component is a **controller class with its own context**: one instance per use, destroyed together with its parent ([Components](../concepts/components.md) explains the mechanism). This page is the recipe: how to build one, use the services, and clean up.
 
+In every example, `app` is what `createApp()` returns (the examples work with any entry):
+
+```js
+import { createApp } from 'nitro-framework/core'
+
+const app = createApp()
+```
+
 ## The shape
 
 ```js
@@ -3084,6 +3387,110 @@ They are removed with the context.
 - To use an expression text from data, use `expressionService.evaluateExpression` / `evaluateCondition` ([ExpressionService](../services/expression-service.md)).
 
 
+<!-- ===== file: docs/guides/troubleshooting.md ===== -->
+
+# Troubleshooting
+
+Find the symptom, read the cause, apply the fix. Most problems are one of the first three.
+
+## A directive does nothing
+
+The attribute stays in the HTML and nothing happens.
+
+**Cause:** the directive's [module](modules.md) is not installed. `createApp()` from `nitro-framework/core` has **no** directive: you install `basic` (`nt-text`, `nt-link`, `nt-class`, `nt-if`, `nt-for`, `nt-model`, `nt-click`, `nt-change`) and every other module yourself.
+
+**Fix:** import the module and `use` it.
+
+```js
+import { createApp } from 'nitro-framework/core'
+import basic from 'nitro-framework/basic'
+import display from 'nitro-framework/display'
+
+const app = createApp().use(basic).use(display)
+```
+
+| If this does nothing | Add |
+| --- | --- |
+| `nt-text`, `nt-link`, `nt-class`, `nt-if`, `nt-for`, `nt-model`, `nt-click`, `nt-change` | `nitro-framework/basic` |
+| `nt-style`, `nt-show`, `nt-hide` | `nitro-framework/display` |
+| `nt-disabled`, `nt-readonly`, `nt-maxlength` | `nitro-framework/form` |
+| `nt-date`, `date()` | `nitro-framework/date` |
+| `nt-html` | `nitro-framework/html` |
+| `nt-compile` | `nitro-framework/compile` |
+
+Or import everything: `import { createApp } from 'nitro-framework/full'`. Spelling counts too: the name must be exactly `nt-...` in lower case, and there is no `nt-else`, `nt-switch` or `nt-src`.
+
+## `{{ }}` is shown as text on the page
+
+**Causes:**
+
+- The text is **outside** the element you gave to `mount`. Only that element and its children are scanned.
+- `mount` did not run: the script is before the element in the page, or an earlier error stopped the script (look at the browser console).
+- The element is below an element with the attribute `nt-controller`, which a parent's scan skips.
+
+**Fix:** mount an element that contains the text, and put the script after it (at the end of `<body>`).
+
+## `mount(): element "#app" was not found.`
+
+**Cause:** no element matches the selector when `mount` runs, usually because the script runs before the element exists, or the id is misspelled.
+
+**Fix:** put the script after the element, or run `mount` inside `document.addEventListener('DOMContentLoaded', ...)`.
+
+## `Failed to resolve module specifier "nitro-framework"`
+
+**Cause:** a browser cannot import a bare package name without a bundler or an import map. (Also: the package has no default import; the names are `nitro-framework/core`, `nitro-framework/basic`, ...)
+
+**Fix:** load the framework by URL or as a classic script ([Getting started](../getting-started.md)), or use a bundler.
+
+## The page does not update
+
+You changed the data and the page stayed the same.
+
+- `items[0] = x`, `delete obj.key` and `items.length = 0` are **not detected**. Use `items.splice(0, 1, x)`, assign a new array or object, or call `app.notify('items', scope)` afterwards ([Reactivity](../concepts/reactivity.md)).
+- You changed a copy, not the object you passed to `mount`. The page follows **that** object.
+- The value is used inside an expression the framework cannot read as a path (`items.filter(...)` is not supported at all; see [Expressions](../reference/expressions.md)).
+
+## `nt-click` does nothing, or `this` is wrong
+
+- The function must exist on the scope (`scope.save`), spelled exactly as in the attribute.
+- There is no `$event`: the clicked element is the last argument ([nt-click](../directives/nt-click.md)).
+- For an instance of a class, a method on the class prototype gets the prototype as `this`. Bind it in the constructor: `this.save = this.save.bind(this)` ([Components](../concepts/components.md#this-in-handlers)).
+
+## `nt-class` does nothing
+
+Class names need **single quotes**: `nt-class="{'active': isOn}"`. `{active: isOn}` and `"active"` are not understood ([nt-class](../directives/nt-class.md)).
+
+## `Cannot read properties of undefined` in my own directive, service or component
+
+**Cause:** dependency injection read the wrong parameter names. A bundler renamed `app` to `app2` (this happens when the bundle also has a top-level variable called `app`), so the framework found no service with that name and passed `undefined`.
+
+**Fix:** declare the names on every class or function that has injected parameters ([Dependency injection](../concepts/dependency-injection.md)):
+
+```js
+MyService.$inject = ['app', 'expressionService']
+```
+
+## `{{ name | upper }}` shows the value unchanged and a warning appears
+
+**Cause:** there are **no built-in filters**. A filter must be registered first (`app.filter('upper', ...)`), or compute the value in the data ([Extending](extending.md)).
+
+## `nt-model` on a number field gives a string
+
+`element.value` is always text. Convert it yourself: `Number(scope.qty)` ([nt-model](../directives/nt-model.md)).
+
+## `function "double" must be a function.`
+
+`app.function(name, fn)` was called with something that is not a function. The same goes for `app.filter`.
+
+## Two engines on one page
+
+Each file that contains the engine (`nitro-framework-full`, `core`) has its own copy. Do not load both on a page; use `core` plus modules, or the full file ([Modules](modules.md)).
+
+## Still stuck?
+
+Check the exact text of the error in the browser console, then search these docs for it. For a directive, open its page (`docs/directives/<name>.md`): each one lists its setup, options and the mistakes people make.
+
+
 <!-- ===== file: docs/guides/security.md ===== -->
 
 # Security
@@ -3112,7 +3519,7 @@ Expressions are parsed by the framework; they are never passed to `eval` or `new
 
 `nt-compile` inserts HTML **and runs the directives in it** (`nt-click`, `nt-html trusted`, ...). Never feed it text that a user can influence.
 
-It lives in its own module (`nitro-framework/compile`) and is not part of the default entry. A page that does not import it does not contain it, which is the simplest way to be sure it cannot be used. The same goes for `nt-html` and the sanitizer: they exist only if `nitro-framework/html` is imported (or `nitro-framework/full`).
+It lives in its own module (`nitro-framework/compile`) and is never installed unless you import it. A page that does not import it does not contain it, which is the simplest way to be sure it cannot be used. The same goes for `nt-html` and the sanitizer: they exist only if `nitro-framework/html` is imported (or `nitro-framework/full`).
 
 ## Attributes
 
@@ -3140,7 +3547,7 @@ Report security problems privately to the maintainer ([nitrosystem](https://gith
 
 ## No build step needed
 
-`dist/nitro-framework.iife.min.js` is a classic script (global `NitroFramework`); the `dist/*.esm.min.js` files are ES modules (one per entry: `core`, `basic`, `display`, ...). See [Build and distribution](distribution.md) and [Modules](modules.md).
+`dist/nitro-framework-full.iife.min.js` is a classic script (global `NitroFramework`); the `dist/*.esm.min.js` files are ES modules (one per entry: `core`, `basic`, `display`, ...). See [Build and distribution](distribution.md) and [Modules](modules.md).
 
 ## Pages with old scripts (ASP.NET MS Ajax, legacy libraries)
 
@@ -3150,7 +3557,7 @@ If you write directives or services for such pages, avoid `String.prototype.trim
 
 ## Size
 
-The default entry (engine + basic directives) is about 11 KB gzipped, `core` alone about 8 KB, everything (`full`) about 16 KB. Every file has a size budget and the build fails above it. There are no runtime dependencies. See [Modules](modules.md).
+`core` (the engine) is about 8 KB gzipped, `core` + `basic` about 11 KB, everything (`full`) about 16 KB. Every file has a size budget and the build fails above it. There are no runtime dependencies. See [Modules](modules.md).
 
 
 <!-- ===== file: docs/guides/from-angularjs.md ===== -->
@@ -3200,31 +3607,28 @@ When a user brings AngularJS code, convert it with this table, **say what has no
 
 | Entry | Files in `dist/` |
 | --- | --- |
-| default (engine + basic) | `nitro-framework.esm.js`, `nitro-framework.esm.min.js`, `nitro-framework.iife.min.js` |
-| everything | `nitro-framework-full.esm.js`, `.esm.min.js`, `.iife.min.js` |
+| everything (the file for a classic `<script>`) | `nitro-framework-full.esm.js`, `.esm.min.js`, `.iife.min.js` |
 | engine only | `core.esm.js`, `core.esm.min.js` |
 | modules | `basic`, `display`, `form`, `date`, `html`, `compile`: each `<name>.esm.js` and `<name>.esm.min.js` |
 
-- `*.esm.js` is a readable ES module (debugging); `*.esm.min.js` is the minified ES module for `<script type="module">` and bundlers; `*.iife.min.js` is a minified classic script (global `NitroFramework`), built for the default and the full entry only.
+- `*.esm.js` is a readable ES module (debugging); `*.esm.min.js` is the minified ES module for `<script type="module">` and bundlers; `*.iife.min.js` is a minified classic script (global `NitroFramework`), built for the full entry only.
 - `*.min.js.gz` and `*.min.js.br` are pre-compressed copies; `*.map` are source maps.
 
 Identifiers are **not** renamed by the minifier: dependency injection reads parameter names (and the built-ins declare `$inject` as well). If you bundle the framework into your own build and rename identifiers, declare `$inject` on your own classes ([Dependency injection](../concepts/dependency-injection.md)).
 
-Every minified file has a size budget (gzipped) and the build fails above it: default 12 KB, full 20 KB, core 9 KB, `basic` 4 KB, `date` 4 KB, `display`/`form`/`html` 3 KB, `compile` 2 KB.
+Every minified file has a size budget (gzipped) and the build fails above it: full 20 KB, core 9 KB, `basic` 4 KB, `date` 4 KB, `display`/`form`/`html` 3 KB, `compile` 2 KB.
 
 ## Use in a page
 
-Classic script (default bundle: engine + basic directives):
+Classic script (the full bundle: the engine and every module):
 
 ```html
-<script src="dist/nitro-framework.iife.min.js"></script>
+<script src="dist/nitro-framework-full.iife.min.js"></script>
 <script>
     const app = NitroFramework.createApp()
     app.mount('#app', { user: { name: 'Ana' } })
 </script>
 ```
-
-Use `dist/nitro-framework-full.iife.min.js` instead for every directive.
 
 ES modules, only what the page needs:
 
@@ -3238,18 +3642,19 @@ ES modules, only what the page needs:
 </script>
 ```
 
-Do not mix the default or full file with `core.esm.min.js` in one page: each contains its own engine.
+Do not mix the full file with `core.esm.min.js` in one page: each contains its own engine.
 
 With npm and a bundler:
 
 ```js
-import { createApp } from 'nitro-framework'
+import { createApp } from 'nitro-framework/core'
+import basic from 'nitro-framework/basic'
 import display from 'nitro-framework/display'
 
-const app = createApp().use(display)
+const app = createApp().use(basic).use(display)
 ```
 
-The classic-script global (default and full bundles) exposes `createApp`, `NitroApp` and `ExpressionService`; the full bundle also `DateService` and `HtmlSanitizer`.
+The classic-script global of the full bundle exposes `createApp`, `NitroApp`, `ExpressionService`, `DateService` and `HtmlSanitizer`.
 
 ## Scripts
 

@@ -2,6 +2,8 @@
 
 For people (and AI assistants) who write directives, components or services. One small page; each section links to the full page. For the directives themselves see [cheatsheet.md](cheatsheet.md).
 
+`app` below is what `createApp()` returns (`import { createApp } from 'nitro-framework/core'`; `nitro-framework/core` and `nitro-framework/full` work the same way).
+
 Services are asked for **by parameter name** (and `$inject`): `app`, `expressionService` (core), `dateService` (module `date`), `htmlSanitizer` (module `html`).
 
 ```js

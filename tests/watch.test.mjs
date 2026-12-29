@@ -3,7 +3,7 @@ import { JSDOM } from 'jsdom'
 const dom = new JSDOM('<!doctype html><body></body>')
 globalThis.document = dom.window.document
 globalThis.Node = dom.window.Node
-const { createApp } = await import('../src/index.js')
+const { createApp } = await import('../src/full.js')
 
 let pass = 0,
     fail = 0

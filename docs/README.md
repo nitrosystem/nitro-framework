@@ -1,6 +1,6 @@
 # Nitro Framework documentation
 
-Nitro Framework is a small reactive framework for HTML pages: directives (`nt-*` attributes), `{{ }}` interpolation, a safe expression language, dependency injection and automatic updates when your data changes. It reads like AngularJS 1.x but it is a different, much smaller engine (the core is about 8 KB gzipped, the default import about 11 KB, optional modules on top; no dependencies, no build step). It is the client-side runtime of Business Engine.
+Nitro Framework is a small reactive framework for HTML pages: directives (`nt-*` attributes), `{{ }}` interpolation, a safe expression language, dependency injection and automatic updates when your data changes. It reads like AngularJS 1.x but it is a different, much smaller engine (the core is about 8 KB gzipped; you import it and add only the optional modules a page needs; no dependencies, no build step). It is the client-side runtime of Business Engine.
 
 **Status:** version 0.3.0 (pre-1.0, the API may still change).
 
@@ -13,6 +13,7 @@ Nitro Framework is a small reactive framework for HTML pages: directives (`nt-*`
 | Know what an expression can contain | [Expressions](reference/expressions.md) |
 | Understand updates and what is detected | [Reactivity](concepts/reactivity.md) |
 | Choose imports and keep a page small | [Modules](guides/modules.md) |
+| Fix something that does not work | [Troubleshooting](guides/troubleshooting.md) |
 | Add your own directive, filter or service | [Extending](guides/extending.md), [Writing directives](guides/writing-directives.md), [Writing components](guides/writing-components.md) |
 | Convert AngularJS code | [Coming from AngularJS](guides/from-angularjs.md) |
 | Answer users as an AI assistant | [AI guide](ai-guide.md) |
@@ -35,6 +36,7 @@ Nitro Framework is a small reactive framework for HTML pages: directives (`nt-*`
 ## Guides
 
 - [Modules and imports](guides/modules.md)
+- [Troubleshooting](guides/troubleshooting.md)
 - [Extending the framework](guides/extending.md)
 - [Writing directives](guides/writing-directives.md)
 - [Writing components](guides/writing-components.md)

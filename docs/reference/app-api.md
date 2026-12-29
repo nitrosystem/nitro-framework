@@ -1,6 +1,6 @@
 # NitroApp API
 
-`createApp()` (from `nitro-framework`, `nitro-framework/core` or `nitro-framework/full`) returns a `NitroApp`. A **context** (returned by `mount`, `spawn` and `createIsolatedContext`) has the same methods; methods that touch listeners act on that context only.
+`createApp()` (from `nitro-framework/core` or `nitro-framework/full`) returns a `NitroApp`. A **context** (returned by `mount`, `spawn` and `createIsolatedContext`) has the same methods; methods that touch listeners act on that context only.
 
 ## Registering parts
 
@@ -80,7 +80,7 @@ app.mount('#app', scope, { controller, context })
 
 | Import | Names |
 | --- | --- |
-| `nitro-framework` | `createApp` (engine + basic), `NitroApp`, `ExpressionService` |
+| `nitro-framework` | nothing: there is no default import, importing it throws an error that lists the entries |
 | `nitro-framework/core` | `createApp` (engine only), `NitroApp`, `ExpressionService` |
 | `nitro-framework/full` | `createApp` (everything), `NitroApp`, `ExpressionService`, `DateService`, `HtmlSanitizer` |
 | `nitro-framework/basic` | default `install(app)`; `BindText`, `BindLink`, `BindClass`, `BindIf`, `BindFor`, `BindModel`, `BindClick`, `BindChange` |

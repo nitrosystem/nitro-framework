@@ -2,7 +2,19 @@
 
 Calls a function from the scope when the element is clicked.
 
-**Module:** `basic`, included in the default `nitro-framework` entry and in `nitro-framework/full`.
+## Setup
+
+`nt-click` is in the `basic` module. Import it and install it with `use`, otherwise the attribute does nothing:
+
+```js
+import { createApp } from 'nitro-framework/core'
+import basic from 'nitro-framework/basic'
+
+const app = createApp().use(basic)
+app.mount('#app', scope)
+```
+
+Without a bundler: load the full bundle (`dist/nitro-framework-full.iife.min.js`, then `NitroFramework.createApp()`) or the ES module files `dist/core.esm.min.js` and `dist/basic.esm.min.js` ([Modules](../guides/modules.md#browser-files-dist)).
 
 ## Syntax
 

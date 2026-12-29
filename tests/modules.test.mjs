@@ -16,7 +16,6 @@ globalThis.Element = dom.window.Element
 globalThis.getComputedStyle = dom.window.getComputedStyle.bind(dom.window)
 
 const { createApp: createCoreApp, NitroApp } = await import('../src/core.js')
-const { createApp: createDefaultApp } = await import('../src/index.js')
 const { createApp: createFullApp } = await import('../src/full.js')
 const mod = async (name) => (await import(`../src/modules/${name}/index.js`)).default
 
@@ -38,7 +37,7 @@ const mountHtml = (app, html, scope) => {
     return host
 }
 
-// ---- what every entry gives ----
+// ---- what every entry gives (there is no default entry: nitro-framework/core + the modules you choose) ----
 {
     const core = createCoreApp()
     ok('E1 core: no directive', Object.keys(core._directives).length === 0)
@@ -50,16 +49,27 @@ const mountHtml = (app, html, scope) => {
     )
     ok('E4 core: createApp returns a NitroApp', core instanceof NitroApp)
 
-    const def = createDefaultApp()
+    let message = ''
+    try {
+        await import('../src/index.js')
+    } catch (e) {
+        message = e.message
+    }
     ok(
-        'E5 default entry: the basic directives and nothing else',
-        same(Object.keys(def._directives), BASIC),
-        Object.keys(def._directives).join(),
+        'E5 the root entry has no default: importing it throws a message that says what to import',
+        message.indexOf('nitro-framework/core') >= 0 &&
+            message.indexOf('nitro-framework/full') >= 0 &&
+            message.indexOf('basic') >= 0,
+        message,
     )
+
+    const coreBasic = createCoreApp().use(await mod('basic'))
     ok(
-        'E6 default entry: only the expressionService, no date()',
-        same(Object.keys(def._services), ['expressionService']) &&
-            !('date' in def._services.expressionService.functions),
+        'E6 core + basic: the basic directives, only the expressionService, no date()',
+        same(Object.keys(coreBasic._directives), BASIC) &&
+            same(Object.keys(coreBasic._services), ['expressionService']) &&
+            !('date' in coreBasic._services.expressionService.functions),
+        Object.keys(coreBasic._directives).join(),
     )
 
     const full = createFullApp()
@@ -118,7 +128,7 @@ const mountHtml = (app, html, scope) => {
 
 // ---- a directive whose module is not installed does nothing ----
 {
-    const app = createDefaultApp()
+    const app = createCoreApp().use(await mod('basic'))
     const host = mountHtml(
         app,
         '<b nt-style="{width: w}">a</b><i nt-show="open">b</i><u nt-html="h">c</u><s nt-compile="t">d</s><span nt-date="d">e</span>',

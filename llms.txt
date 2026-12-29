@@ -1,6 +1,6 @@
 # nitro-framework
 
-> Nitro Framework is a small reactive framework for HTML pages: `nt-*` directives (in optional modules: `basic` is the default, `display`, `form`, `date`, `html`, `compile` are imports), `{{ }}` interpolation, a safe expression language, dependency injection and automatic updates. AngularJS-like in feel, but a different engine: no `$scope`, no digest, no built-in filters. It is the client-side runtime of Business Engine. ES2020, zero dependencies.
+> Nitro Framework is a small reactive framework for HTML pages: `nt-*` directives (all in optional modules that you import: `basic`, `display`, `form`, `date`, `html`, `compile`; the engine is `nitro-framework/core`; there is no default import), `{{ }}` interpolation, a safe expression language, dependency injection and automatic updates. AngularJS-like in feel, but a different engine: no `$scope`, no digest, no built-in filters. It is the client-side runtime of Business Engine. ES2020, zero dependencies.
 
 Read the cheat sheet first (small), then the AI guide, then the page of the directive or concept in question. `docs/api.json` is the machine-readable reference (directives, options, services, functions, app methods, and `doesNotExist`). Pages on `main` describe the latest code; for a released version replace `main` with the tag (for example `v0.1.0`).
 
@@ -56,6 +56,7 @@ Read the cheat sheet first (small), then the AI guide, then the page of the dire
 - [Extending](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/guides/extending.md): functions, filters, services, directives, plugins
 - [Writing directives](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/guides/writing-directives.md): complete recipe with tested examples (options, writing values, creating content, cleanup)
 - [Writing components](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/guides/writing-components.md): complete recipe (services inside a component, cleanup, children, callbacks)
+- [Troubleshooting](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/guides/troubleshooting.md): symptom, cause, fix (a directive does nothing, mount errors, no update, injection errors)
 - [Security](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/guides/security.md): expressions, sanitizing, trusted content
 - [Compatibility](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/guides/compatibility.md): browsers, legacy pages
 - [Coming from AngularJS](https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/guides/from-angularjs.md): what maps and what does not

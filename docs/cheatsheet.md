@@ -7,27 +7,28 @@ Nitro Framework is a reactive framework for HTML: `nt-*` attributes, `{{ }}` int
 ## Setup
 
 ```js
-import { createApp } from 'nitro-framework' // engine + the basic directives
-import display from 'nitro-framework/display' // optional modules, one import each
+import { createApp } from 'nitro-framework/core'   // the engine: import it first
+import basic from 'nitro-framework/basic'         // then the modules you need, one import each
+import display from 'nitro-framework/display'
 
 const scope = { user: { name: 'Ana' } } // any plain object
-const app = createApp().use(display)
+const app = createApp().use(basic).use(display)
 app.mount('#app', scope) // scans the element once; assign to scope properties to update the page
 ```
 
-Directives live in **modules**. The default entry has `basic`; add the others with `use`, or `import { createApp } from 'nitro-framework/full'` for all of them. A directive whose module is not installed does nothing.
+There is no default import: `nitro-framework` itself throws an error that says so. **Directives live in modules, and a directive whose module is not installed does nothing.** `import { createApp } from 'nitro-framework/full'` gives all modules at once.
 
 | Module (import `nitro-framework/<name>`) | Directives |
 | --- | --- |
-| `basic` (in the default entry) | `nt-text` `nt-link` `nt-class` `nt-if` `nt-for` `nt-model` `nt-click` `nt-change` |
+| `basic` | `nt-text` `nt-link` `nt-class` `nt-if` `nt-for` `nt-model` `nt-click` `nt-change` |
 | `display` | `nt-style` `nt-show` `nt-hide` |
 | `form` | `nt-disabled` `nt-readonly` `nt-maxlength` |
 | `date` | `nt-date` (and the expression function `date()`) |
 | `html` | `nt-html` |
 | `compile` | `nt-compile` |
-| `core` | no directive (engine only); `full` = everything |
+| `core` | the engine only (`createApp`, `NitroApp`, `ExpressionService`); `full` = engine + every module |
 
-Browser global instead of `import`: `NitroFramework.createApp()` (default and full bundles only).
+No bundler? Load `https://cdn.jsdelivr.net/npm/nitro-framework@0.3.0/dist/nitro-framework-full.iife.min.js` (all modules, global `NitroFramework`) and call `NitroFramework.createApp()`. A browser cannot `import 'nitro-framework'` by name without a bundler: import by URL.
 
 ## Rules (read these first)
 

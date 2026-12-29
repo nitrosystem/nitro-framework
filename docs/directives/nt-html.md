@@ -2,7 +2,19 @@
 
 Puts HTML from an expression into an element. The HTML is cleaned by the [HtmlSanitizer service](../services/html-sanitizer-service.md) first, so content that comes from users cannot run scripts.
 
-**Module:** `nitro-framework/html` (add it with `createApp().use(html)`; also included in `nitro-framework/full`).
+## Setup
+
+`nt-html` is in the `html` module. Import it and install it with `use`, otherwise the attribute does nothing:
+
+```js
+import { createApp } from 'nitro-framework/core'
+import html from 'nitro-framework/html'
+
+const app = createApp().use(html)
+app.mount('#app', scope)
+```
+
+The `html` module also registers the `htmlSanitizer` service that cleans the HTML ([HtmlSanitizer](../services/html-sanitizer-service.md)). Without a bundler: load the full bundle (`dist/nitro-framework-full.iife.min.js`, then `NitroFramework.createApp()`) or the ES module files `dist/core.esm.min.js` and `dist/html.esm.min.js` ([Modules](../guides/modules.md#browser-files-dist)).
 
 ## Syntax
 
@@ -24,7 +36,7 @@ Puts HTML from an expression into an element. The HTML is cleaned by the [HtmlSa
 - A value that is not a string is converted with `JSON.stringify` and shown as text.
 - `trusted` counts only when it is written in the template. `trusted="{{ flag }}"` is ignored (the content stays cleaned), so data can never switch the cleaning off.
 - The inserted HTML is **not compiled**: `nt-*` attributes and `{{ }}` inside it do nothing (the sanitizer removes `nt-*` attributes). To run directives inside the HTML use [nt-compile](nt-compile.md) with a template you trust.
-- If no `htmlSanitizer` service is registered and `trusted="true"` is not set, the directive throws an error instead of rendering unclean HTML. `createApp()` registers the default sanitizer.
+- If no `htmlSanitizer` service is registered and `trusted="true"` is not set, the directive throws an error instead of rendering unclean HTML. Installing the `html` module registers the default sanitizer.
 
 ## Example
 

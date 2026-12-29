@@ -2,6 +2,8 @@
 
 An **expression** is the small language used inside `{{ }}`, `nt-if`, `nt-show`, `nt-text`, `nt-for` (the list), `nt-click` arguments and every other place that takes a value. It is **not JavaScript**: it is a safe subset that is parsed and evaluated by the `ExpressionService`. Nothing is passed to `eval` or `new Function`.
 
+In the examples on this page, `app` is the object returned by `createApp()` (`import { createApp } from 'nitro-framework/core'`).
+
 ## What you can write
 
 | Kind | Syntax | Example |

@@ -2,6 +2,8 @@
 
 A component is a **controller class with its own context**: one instance per element, destroyed together with its parent. There is no template language for components; the host code decides what to do with the element.
 
+In the examples on this page, `app` is the object returned by `createApp()` (`import { createApp } from 'nitro-framework/core'`).
+
 ## Register and create
 
 ```js

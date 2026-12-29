@@ -10,7 +10,7 @@ globalThis.getComputedStyle = dom.window.getComputedStyle.bind(dom.window)
 dom.window.Element.prototype.setHTMLUnsafe = function (h) {
     this.innerHTML = h
 }
-const { createApp } = await import('../src/index.js')
+const { createApp } = await import('../src/full.js')
 
 let pass = 0,
     fail = 0

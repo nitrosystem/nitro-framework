@@ -6,8 +6,7 @@ Nitro Framework is a small **core** plus **optional modules**. You import only w
 
 | Import | Contains | gzip |
 | --- | --- | --- |
-| `nitro-framework` | engine + the `basic` directives (the default; enough for most pages) | about 11 KB |
-| `nitro-framework/core` | engine + `ExpressionService`, **no directive** | about 8 KB |
+| `nitro-framework/core` | the engine (`NitroApp`, `ExpressionService`): **always import this first**, it has no directive | about 8 KB |
 | `nitro-framework/basic` | `nt-text`, `nt-link`, `nt-class`, `nt-if`, `nt-for`, `nt-model`, `nt-click`, `nt-change` | about 3 KB |
 | `nitro-framework/display` | `nt-style`, `nt-show`, `nt-hide` | about 1.4 KB |
 | `nitro-framework/form` | `nt-disabled`, `nt-readonly`, `nt-maxlength` | about 1.1 KB |
@@ -20,21 +19,23 @@ The "engine" is `NitroApp` (reactivity, `{{ }}` interpolation, dependency inject
 
 ## Using them
 
+There is **no default import**: `import ... from 'nitro-framework'` (no subpath) throws an error that lists the entries. You always import the engine first, then each module the page needs:
+
 ```js
-import { createApp } from 'nitro-framework'           // engine + basic
+import { createApp } from 'nitro-framework/core'      // the engine: always first
+import basic from 'nitro-framework/basic'             // the directives most pages need
 import display from 'nitro-framework/display'
 import date from 'nitro-framework/date'
 
-const app = createApp().use(display).use(date)        // add the modules this page needs
+const app = createApp().use(basic).use(display).use(date)   // install what this page uses
 app.mount('#app', scope)
 ```
 
-- `createApp()` of `nitro-framework` and `nitro-framework/full` returns an app that already has the directives of that entry.
-- `createApp()` of `nitro-framework/core` returns an app with **no directive**: add modules with `use`.
+- `createApp()` of `nitro-framework/core` returns an app with **no directive**; `use` installs a module. `nitro-framework/full` is the same call with every module already installed.
 - A module's default export is its `install(app)` function: `app.use(module)`. `use` returns the app, so calls chain.
 - Each directive factory is also a named export (`import { BindIf } from 'nitro-framework/basic'`), so a bundler drops what you do not import.
 - A directive that is not installed is simply ignored: its attribute stays in the HTML and nothing happens. **If a directive does nothing, check that its module is installed.**
-- `date` needs an app that has the `expressionService` (every `createApp()` does).
+- `date` needs an app that has the `expressionService` (every `createApp()` has it).
 
 Which module has which directive: see the table in [Directives](../directives/README.md) (and `docs/api.json`, field `module`).
 
@@ -57,9 +58,9 @@ Every entry is also a separate file, so a page without a bundler downloads only 
 </script>
 ```
 
-- Do not mix a `core` file with the default or `full` file in one page: each of them contains its own engine. Use `core` + modules, or one of `nitro-framework` / `nitro-framework-full`.
+- Do not mix a `core` file with the `full` file in one page: each of them contains its own engine. Use `core` + modules, or `nitro-framework-full` alone.
 - Modules do not import the engine; they receive the app in `install(app)`, so any module file works with any engine file of the same version.
-- A classic `<script>` (global `NitroFramework`) exists for the default and the full bundle only. See [Build and distribution](distribution.md).
+- A classic `<script>` (global `NitroFramework`) exists for the full bundle only (`dist/nitro-framework-full.iife.min.js`). See [Build and distribution](distribution.md).
 
 ## Write your own module
 

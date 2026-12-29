@@ -5,7 +5,7 @@ Parsing and formatting of dates, with no external library. It also registers the
 **Module:** `nitro-framework/date`. `createApp().use(date)` registers `dateService`, the directive [nt-date](../directives/nt-date.md) and the function `date()` (it needs the `expressionService`, which every `createApp()` has). Also included in `nitro-framework/full`.
 
 ```js
-import { createApp } from 'nitro-framework'
+import { createApp } from 'nitro-framework/core'
 import date from 'nitro-framework/date'
 
 const app = createApp().use(date)

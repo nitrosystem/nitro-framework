@@ -5,7 +5,7 @@ globalThis.document = dom.window.document
 globalThis.Node = dom.window.Node
 globalThis.Element = dom.window.Element
 globalThis.getComputedStyle = dom.window.getComputedStyle.bind(dom.window)
-const { createApp, NitroApp } = await import('../src/index.js')
+const { createApp, NitroApp } = await import('../src/full.js')
 
 // the pattern an application layer uses on top of the core: context -> controller (DI) -> scope -> mount
 async function start(app, element, name, ...args) {
