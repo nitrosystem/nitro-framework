@@ -1,6 +1,6 @@
 {
   "name": "nitro-framework",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Reactive bindings, directives, dependency injection and expressions. A tiny core plus optional modules. ES2020, zero dependencies, no build step needed.",
   "repository": "https://github.com/nitrosystem/nitro-framework",
   "docs": {
@@ -11,7 +11,7 @@
     "llms": "https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/llms.txt",
     "llmsFull": "https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/llms-full.txt",
     "rawBase": "https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/",
-    "note": "For a released version replace 'main' in rawBase with the tag, e.g. v0.3.0.",
+    "note": "For a released version replace 'main' in rawBase with the tag, e.g. v0.4.0.",
     "modules": "https://raw.githubusercontent.com/nitrosystem/nitro-framework/main/docs/guides/modules.md"
   },
   "guides": {

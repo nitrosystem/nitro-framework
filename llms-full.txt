@@ -39,7 +39,7 @@ There is no default import: `nitro-framework` itself throws an error that says s
 | `compile` | `nt-compile` |
 | `core` | the engine only (`createApp`, `NitroApp`, `ExpressionService`); `full` = engine + every module |
 
-No bundler? Load `https://cdn.jsdelivr.net/npm/nitro-framework@0.3.0/dist/nitro-framework-full.iife.min.js` (all modules, global `NitroFramework`) and call `NitroFramework.createApp()`. A browser cannot `import 'nitro-framework'` by name without a bundler: import by URL.
+No bundler? Load `https://cdn.jsdelivr.net/npm/nitro-framework@0.4.0/dist/nitro-framework-full.iife.min.js` (all modules, global `NitroFramework`) and call `NitroFramework.createApp()`. A browser cannot `import 'nitro-framework'` by name without a bundler: import by URL.
 
 ## Rules (read these first)
 
@@ -473,7 +473,7 @@ Say what you checked and what you could not confirm, and link the page. A short 
 
 Nitro Framework is a small reactive framework for HTML pages: directives (`nt-*` attributes), `{{ }}` interpolation, a safe expression language, dependency injection and automatic updates when your data changes. It reads like AngularJS 1.x but it is a different, much smaller engine (the core is about 8 KB gzipped; you import it and add only the optional modules a page needs; no dependencies, no build step). It is the client-side runtime of Business Engine.
 
-**Status:** version 0.3.0 (pre-1.0, the API may still change).
+**Status:** version 0.4.0 (pre-1.0, the API may still change).
 
 ## Start here
 
@@ -529,7 +529,7 @@ Nitro Framework is a small reactive framework for HTML pages: directives (`nt-*`
 
 ## Versions
 
-Pages in `main` describe the latest code. For a released version read the same path under its git tag, for example `https://github.com/nitrosystem/nitro-framework/blob/v0.3.0/docs/README.md`. Raw files: `https://raw.githubusercontent.com/nitrosystem/nitro-framework/<tag-or-main>/docs/<path>`.
+Pages in `main` describe the latest code. For a released version read the same path under its git tag, for example `https://github.com/nitrosystem/nitro-framework/blob/v0.4.0/docs/README.md`. Raw files: `https://raw.githubusercontent.com/nitrosystem/nitro-framework/<tag-or-main>/docs/<path>`.
 
 ## Quality
 
@@ -547,7 +547,7 @@ Choose one way.
 **A. A classic script: no build step, no npm.** Add one `<script>` tag. It creates the global `NitroFramework`.
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/nitro-framework@0.3.0/dist/nitro-framework-full.iife.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/nitro-framework@0.4.0/dist/nitro-framework-full.iife.min.js"></script>
 ```
 
 This file contains the engine and every module (about 16 KB gzipped), so every directive works at once. (That address works once the version is published on npm. You can also copy `dist/nitro-framework-full.iife.min.js` from the package and load it from your own server.)
@@ -556,8 +556,8 @@ This file contains the engine and every module (about 16 KB gzipped), so every d
 
 ```html
 <script type="module">
-    import { createApp } from 'https://cdn.jsdelivr.net/npm/nitro-framework@0.3.0/dist/core.esm.min.js'
-    import basic from 'https://cdn.jsdelivr.net/npm/nitro-framework@0.3.0/dist/basic.esm.min.js'
+    import { createApp } from 'https://cdn.jsdelivr.net/npm/nitro-framework@0.4.0/dist/core.esm.min.js'
+    import basic from 'https://cdn.jsdelivr.net/npm/nitro-framework@0.4.0/dist/basic.esm.min.js'
 
     const app = createApp().use(basic)
 </script>
@@ -597,7 +597,7 @@ A complete file. Open it in a browser (the script is after the `<div>` because t
             <button nt-click="add('New task')">Add</button>
         </div>
 
-        <script src="https://cdn.jsdelivr.net/npm/nitro-framework@0.3.0/dist/nitro-framework-full.iife.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/nitro-framework@0.4.0/dist/nitro-framework-full.iife.min.js"></script>
         <script>
             const scope = {
                 name: 'Ana',
@@ -3667,4 +3667,4 @@ The classic-script global of the full bundle exposes `createApp`, `NitroApp`, `E
 
 ## Versions
 
-The package follows semantic versioning. Every release is a git tag (`v0.3.0`), so the documentation of a version can be read at `https://github.com/nitrosystem/nitro-framework/tree/v0.3.0/docs`. See [CHANGELOG](../../CHANGELOG.md).
+The package follows semantic versioning. Every release is a git tag (`v0.4.0`), so the documentation of a version can be read at `https://github.com/nitrosystem/nitro-framework/tree/v0.4.0/docs`. See [CHANGELOG](../../CHANGELOG.md).

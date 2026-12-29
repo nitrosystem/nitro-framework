@@ -7,7 +7,7 @@ Choose one way.
 **A. A classic script: no build step, no npm.** Add one `<script>` tag. It creates the global `NitroFramework`.
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/nitro-framework@0.3.0/dist/nitro-framework-full.iife.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/nitro-framework@0.4.0/dist/nitro-framework-full.iife.min.js"></script>
 ```
 
 This file contains the engine and every module (about 16 KB gzipped), so every directive works at once. (That address works once the version is published on npm. You can also copy `dist/nitro-framework-full.iife.min.js` from the package and load it from your own server.)
@@ -16,8 +16,8 @@ This file contains the engine and every module (about 16 KB gzipped), so every d
 
 ```html
 <script type="module">
-    import { createApp } from 'https://cdn.jsdelivr.net/npm/nitro-framework@0.3.0/dist/core.esm.min.js'
-    import basic from 'https://cdn.jsdelivr.net/npm/nitro-framework@0.3.0/dist/basic.esm.min.js'
+    import { createApp } from 'https://cdn.jsdelivr.net/npm/nitro-framework@0.4.0/dist/core.esm.min.js'
+    import basic from 'https://cdn.jsdelivr.net/npm/nitro-framework@0.4.0/dist/basic.esm.min.js'
 
     const app = createApp().use(basic)
 </script>
@@ -57,7 +57,7 @@ A complete file. Open it in a browser (the script is after the `<div>` because t
             <button nt-click="add('New task')">Add</button>
         </div>
 
-        <script src="https://cdn.jsdelivr.net/npm/nitro-framework@0.3.0/dist/nitro-framework-full.iife.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/nitro-framework@0.4.0/dist/nitro-framework-full.iife.min.js"></script>
         <script>
             const scope = {
                 name: 'Ana',

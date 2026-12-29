@@ -10,7 +10,7 @@ A small reactive framework for HTML pages: **directives** (`nt-*` attributes), *
 
 It is the client-side runtime of Business Engine, and a general-purpose framework on its own.
 
-> Version 0.3.0, pre-1.0: the API may still change.
+> Version 0.4.0, pre-1.0: the API may still change.
 
 ```html
 <div id="app">
@@ -21,7 +21,7 @@ It is the client-side runtime of Business Engine, and a general-purpose framewor
     </ul>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/nitro-framework@0.3.0/dist/nitro-framework-full.iife.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/nitro-framework@0.4.0/dist/nitro-framework-full.iife.min.js"></script>
 <script>
     NitroFramework.createApp().mount('#app', {
         name: 'Ana',

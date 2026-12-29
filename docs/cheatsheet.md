@@ -28,7 +28,7 @@ There is no default import: `nitro-framework` itself throws an error that says s
 | `compile` | `nt-compile` |
 | `core` | the engine only (`createApp`, `NitroApp`, `ExpressionService`); `full` = engine + every module |
 
-No bundler? Load `https://cdn.jsdelivr.net/npm/nitro-framework@0.3.0/dist/nitro-framework-full.iife.min.js` (all modules, global `NitroFramework`) and call `NitroFramework.createApp()`. A browser cannot `import 'nitro-framework'` by name without a bundler: import by URL.
+No bundler? Load `https://cdn.jsdelivr.net/npm/nitro-framework@0.4.0/dist/nitro-framework-full.iife.min.js` (all modules, global `NitroFramework`) and call `NitroFramework.createApp()`. A browser cannot `import 'nitro-framework'` by name without a bundler: import by URL.
 
 ## Rules (read these first)
 

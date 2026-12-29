@@ -66,4 +66,4 @@ The classic-script global of the full bundle exposes `createApp`, `NitroApp`, `E
 
 ## Versions
 
-The package follows semantic versioning. Every release is a git tag (`v0.3.0`), so the documentation of a version can be read at `https://github.com/nitrosystem/nitro-framework/tree/v0.3.0/docs`. See [CHANGELOG](../../CHANGELOG.md).
+The package follows semantic versioning. Every release is a git tag (`v0.4.0`), so the documentation of a version can be read at `https://github.com/nitrosystem/nitro-framework/tree/v0.4.0/docs`. See [CHANGELOG](../../CHANGELOG.md).
